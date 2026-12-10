@@ -1,5 +1,7 @@
 The project has not yet started.
 
+- Created `docs/spec.md` with MVP requirements, domain rules, explicit implementation decisions, brand-led screen design, API and persistence design, sample data, offline operation and release acceptance checks. Application implementation has not started.
+
 - Moved the README intent interview section to the bottom under `Anthropic SDLC`, as the first step of the plan stage.
 
 - Added the intent-refinement interview prompt to `README.md`, including the preference for yes/no questions one at a time.
