@@ -1,1 +1,67 @@
 # asset-ai-sdlc
+
+## Codex development setup
+
+### Python with uv
+
+We use uv to manage Python dependencies and run Python commands. The workspace instructions tell Codex to use `uv run` and `uv add`, never `pip install`.
+
+uv is installed on the development machine (`uv --version` reported `0.11.14`). To install it on another Windows machine, use the [official uv installer](https://docs.astral.sh/uv/getting-started/installation/):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Open a new terminal after installation and verify:
+
+```powershell
+uv --version
+```
+
+Once the Python project is initialized, add dependencies with `uv add <package>` and run commands with `uv run <command>`. The application project has not been initialized yet.
+
+### Playwright MCP
+
+Playwright MCP gives Codex browser automation tools for opening pages, interacting with the UI, and inspecting results. Its tools are available in the Codex session used for this setup.
+
+For Codex CLI, register it once using:
+
+```powershell
+codex mcp add playwright -- npx -y @playwright/mcp@latest
+codex mcp list
+```
+
+This requires Codex CLI on PATH and Node.js 20 or newer. The `codex` command was not available in the terminal during documentation, so CLI registration was not verified here.
+
+The CLI stores MCP configuration in `~/.codex/config.toml` (`C:\Users\<username>\.codex\config.toml` on Windows). The equivalent manual entry is:
+
+```toml
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+```
+
+We initially created a `settings.local.json` example, but Codex does not read that file for MCP configuration. Use the CLI or TOML configuration above. Start a new Codex session after registration, then ask, for example: "Use Playwright to open http://localhost:3000 and inspect the page."
+
+See the [official Playwright MCP setup instructions](https://github.com/microsoft/playwright-mcp#codex). Playwright MCP is separate from the application's planned Playwright end-to-end tests.
+
+### Project brand skill
+
+We moved all content from `docs/BRAND.md` into [`.agents/skills/brand/SKILL.md`](.agents/skills/brand/SKILL.md), then deleted the original document and removed its line from `AGENTS.md`.
+
+The skill starts with YAML metadata:
+
+```yaml
+---
+name: brand
+description: Apply the project's brand guidelines. Use for any UI work.
+---
+```
+
+The original fonts, colors, surfaces, styling constraints, and writing tone follow that metadata. Codex discovers the project skill from `.agents/skills/`; its description tells Codex to use it for any UI work. You can also request it explicitly in Codex CLI or the IDE with a prompt such as:
+
+```text
+Use $brand to style the dashboard.
+```
+
+The skill passed the skill-creator validator. See the [Codex skills documentation](https://developers.openai.com/codex/skills/) for how skills are selected and invoked.

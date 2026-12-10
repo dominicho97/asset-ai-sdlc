@@ -1,3 +1,8 @@
+---
+name: brand
+description: Apply the project's brand guidelines. Use for any UI work.
+---
+
 # Brand
 
 ## Fonts
