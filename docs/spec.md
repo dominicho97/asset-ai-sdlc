@@ -115,6 +115,8 @@ Tables use compact, readable rows, clear active sort indicators and a final acti
 
 ### Dashboard composition
 
+Selected visual reference: [combined mockup](mockups/04-selected-direction.html), using mockup 02's dashboard and navigation with mockup 03's pipeline board. The dashboard keeps its right-hand follow-up/activity column; the board uses muted column backgrounds, white deal cards and colored dot stage headers. The mockup is a visual reference; the functional requirements in this specification still apply.
+
 Make the pipeline and sales outcomes the focal point, with follow-ups readily actionable. Use varied panel proportions rather than treating every item as an identical card.
 
 ```text

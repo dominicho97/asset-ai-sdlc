@@ -1,5 +1,12 @@
 The project has not yet started.
 
+- Added the Design stage to the README's Anthropic SDLC workflow: intent-to-spec prompt, HTML mockup and Playwright screenshot prompt, links to all options, and the selected dashboard 02 / pipeline 03 combination.
+
+- Selected visual direction: mockup 02's dashboard and navigation with mockup 03's pipeline board (muted columns, white cards and dot stage headers). Combined in `docs/mockups/04-selected-direction.html` with a visually reviewed Playwright screenshot beside it. Original options remain available.
+
+- Created three brand-based HTML design studies in `docs/mockups/`, each with dashboard and pipeline sections and a full-page Playwright screenshot beside it: `01-sales-workspace`, `02-daily-focus`, and `03-pipeline-perspective` (`.html` / `.png`). Open an HTML file directly in a browser; brand fonts are bundled in `assets/` with their licenses. `uv run --no-project docs/mockups/generate.py` regenerates the HTML.
+- Mockup validation: visually reviewed screenshots at 1600px, checked 1280px layouts for page overflow, and exercised follow-up completion and stage-menu movement with updated open/weighted totals and timeline entries. No JavaScript page errors. These are visual prototypes: no backend, persistent changes, full forms or drag-and-drop; monthly charts are illustrative. Application implementation has not started.
+
 - Created `docs/spec.md` with MVP requirements, domain rules, explicit implementation decisions, brand-led screen design, API and persistence design, sample data, offline operation and release acceptance checks. Application implementation has not started.
 
 - Moved the README intent interview section to the bottom under `Anthropic SDLC`, as the first step of the plan stage.

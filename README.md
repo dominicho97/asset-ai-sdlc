@@ -116,3 +116,26 @@ needs more detail. Then update docs/intent.md with my answers.
 ```
 
 This helped us agree on the target user, required MVP features, record relationships, deletion rules, deal probabilities, offline use, and concrete success criteria.
+
+### Design stage: write the specification and compare mockups
+
+We used the clarified [intent](docs/intent.md) to write [docs/spec.md](docs/spec.md), covering the MVP requirements, screen design, data model, business rules, API, and acceptance checks. The brand skill guided the visual design.
+
+```text
+Read docs/intent.md and write docs/spec.md with the requirements
+and the design for the MVP. Use the brand skill.
+```
+
+We then generated three HTML mockups of the dashboard and pipeline to compare different visual directions before implementation. Playwright captured a screenshot of each beside its HTML file in `docs/mockups`.
+
+```text
+Make three different mockups of the MVP dashboard and pipeline as HTML
+files in docs/mockups, following spec.md and the brand skill.
+Take a screenshot of each with Playwright and save it beside the HTML.
+```
+
+- **Sales workspace:** [HTML](docs/mockups/01-sales-workspace.html) · [Screenshot](docs/mockups/01-sales-workspace.png)
+- **Daily focus:** [HTML](docs/mockups/02-daily-focus.html) · [Screenshot](docs/mockups/02-daily-focus.png)
+- **Pipeline perspective:** [HTML](docs/mockups/03-pipeline-perspective.html) · [Screenshot](docs/mockups/03-pipeline-perspective.png)
+
+We chose mockup 2's dashboard and navigation with mockup 3's pipeline board. The combined [selected mockup](docs/mockups/04-selected-direction.html) and its [screenshot](docs/mockups/04-selected-direction.png) are saved alongside the original options, and the decision is recorded in `docs/spec.md`. These mockups are visual references for implementation, with a few interactive controls rather than a complete application.

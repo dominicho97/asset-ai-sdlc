@@ -1,0 +1,367 @@
+- generic [active] [ref=e1]:
+  - complementary [ref=e2]:
+    - link "a accountable" [ref=e3] [cursor=pointer]:
+      - /url: "#dashboard"
+      - generic [ref=e4]: a
+      - text: accountable
+    - navigation [ref=e5]:
+      - link "◫ Dashboard" [ref=e6] [cursor=pointer]:
+        - /url: "#dashboard"
+        - generic [ref=e7]: ◫
+        - generic [ref=e8]: Dashboard
+      - link "▤ Organizations" [ref=e9] [cursor=pointer]:
+        - /url: "#dashboard"
+        - generic [ref=e10]: ▤
+        - generic [ref=e11]: Organizations
+      - link "♧ Contacts" [ref=e12] [cursor=pointer]:
+        - /url: "#dashboard"
+        - generic [ref=e13]: ♧
+        - generic [ref=e14]: Contacts
+      - link "◇ Deals" [ref=e15] [cursor=pointer]:
+        - /url: "#pipeline"
+        - generic [ref=e16]: ◇
+        - generic [ref=e17]: Deals
+      - link "▥ Pipeline" [ref=e18] [cursor=pointer]:
+        - /url: "#pipeline"
+        - generic [ref=e19]: ▥
+        - generic [ref=e20]: Pipeline
+    - generic [ref=e21]:
+      - paragraph [ref=e22]: Local workspace
+      - generic [ref=e24]: JD
+      - text: Jamie Davis
+  - main [ref=e25]:
+    - generic [ref=e26]:
+      - generic [ref=e27]: Workspace / Sales
+      - generic [ref=e28]: Thursday, 10 December 2026 · Saved locally
+    - generic [ref=e30]:
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - paragraph [ref=e33]: Design 01 · Sales workspace
+          - heading "Dashboard" [level=1] [ref=e34]
+          - paragraph [ref=e35]: A balanced view of sales performance and the work ahead.
+        - button "+ Add deal" [ref=e36] [cursor=pointer]
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - paragraph [ref=e39]: Open pipeline
+          - strong [ref=e40]: USD 180,000
+          - text: 8 deals across 4 stages
+        - generic [ref=e41]:
+          - paragraph [ref=e42]: Expected revenue
+          - strong [ref=e43]: USD 80,500
+          - text: Weighted by probability
+        - generic [ref=e44]:
+          - paragraph [ref=e45]: Won this month
+          - strong [ref=e46]: USD 32,000
+          - generic [ref=e47]: 1 deal won · December 2026
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - heading "Revenue won" [level=2] [ref=e51]
+            - generic [ref=e52]: Jul–Dec 2026
+          - 'img "Revenue won July to December: USD 18,000; 26,000; 22,000; 39,000; 34,000; 32,000" [ref=e53]':
+            - generic [ref=e56]:
+              - generic [ref=e57]: USD 45k
+              - generic [ref=e58]: USD 30k
+              - generic [ref=e59]: USD 15k
+              - generic [ref=e60]: USD 0
+            - generic [ref=e70]:
+              - generic [ref=e71]: Jul
+              - generic [ref=e72]: Aug
+              - generic [ref=e73]: Sep
+              - generic [ref=e74]: Oct
+              - generic [ref=e75]: Nov
+              - generic [ref=e76]: Dec
+        - generic [ref=e77]:
+          - generic [ref=e78]:
+            - heading "Deals won" [level=2] [ref=e79]
+            - generic [ref=e80]: Last 6 months
+          - 'img "Deals won July to December: 2, 3, 2, 5, 4, 1" [ref=e81]':
+            - generic [ref=e82]:
+              - emphasis [ref=e83]: "2"
+              - generic [ref=e84]: Jul
+            - generic [ref=e85]:
+              - emphasis [ref=e86]: "3"
+              - generic [ref=e87]: Aug
+            - generic [ref=e88]:
+              - emphasis [ref=e89]: "2"
+              - generic [ref=e90]: Sep
+            - generic [ref=e91]:
+              - emphasis [ref=e92]: "5"
+              - generic [ref=e93]: Oct
+            - generic [ref=e94]:
+              - emphasis [ref=e95]: "4"
+              - generic [ref=e96]: Nov
+            - generic [ref=e97]:
+              - emphasis [ref=e98]: "1"
+              - generic [ref=e99]: Dec
+      - generic [ref=e100]:
+        - generic [ref=e101]:
+          - heading "Current pipeline" [level=2] [ref=e102]
+          - generic [ref=e103]: Open deal value by stage
+        - generic [ref=e104]:
+          - generic [ref=e105]:
+            - text: New · 2 deals
+            - strong [ref=e106]: USD 30,000
+          - generic [ref=e107]:
+            - text: Qualified · 2 deals
+            - strong [ref=e108]: USD 40,000
+          - generic [ref=e109]:
+            - text: Proposal · 2 deals
+            - strong [ref=e110]: USD 60,000
+          - generic [ref=e111]:
+            - text: Negotiation · 2 deals
+            - strong [ref=e112]: USD 50,000
+      - generic [ref=e113]:
+        - generic [ref=e114]:
+          - generic [ref=e115]:
+            - heading "Follow-ups" [level=2] [ref=e116]
+            - generic [ref=e117]: 3 to do
+          - generic [ref=e118]:
+            - 'button "Complete: Call Eva Brooks" [ref=e119] [cursor=pointer]'
+            - generic [ref=e120]:
+              - heading "Call Eva Brooks" [level=3] [ref=e121]
+              - paragraph [ref=e122]: Meridian Health · Regional rollout
+            - generic [ref=e123]: 2 days overdue
+          - generic [ref=e124]:
+            - 'button "Complete: Send revised proposal" [ref=e125] [cursor=pointer]'
+            - generic [ref=e126]:
+              - heading "Send revised proposal" [level=3] [ref=e127]
+              - paragraph [ref=e128]: Acme Industries · Alex Morgan
+            - generic [ref=e129]: Today
+          - generic [ref=e130]:
+            - 'button "Complete: Confirm project scope" [ref=e131] [cursor=pointer]'
+            - generic [ref=e132]:
+              - heading "Confirm project scope" [level=3] [ref=e133]
+              - paragraph [ref=e134]: Cedar Works · Nina Patel
+            - generic [ref=e135]: Tomorrow
+        - generic [ref=e136]:
+          - generic [ref=e137]:
+            - heading "Recent activity" [level=2] [ref=e138]
+            - generic [ref=e139]: Latest updates
+          - generic [ref=e140]:
+            - generic [ref=e141]:
+              - generic [ref=e142]: ↗
+              - generic [ref=e143]:
+                - heading "Operations platform" [level=3] [ref=e144]
+                - paragraph [ref=e145]: Moved from Proposal to Negotiation
+              - time [ref=e146]: 24 min
+            - generic [ref=e147]:
+              - generic [ref=e148]: ✉
+              - generic [ref=e149]:
+                - heading "Proposal sent to Nina Patel" [level=3] [ref=e150]
+                - paragraph [ref=e151]: Cedar Works · Email
+              - time [ref=e152]: 1 hour
+            - generic [ref=e153]:
+              - generic [ref=e154]: ✓
+              - generic [ref=e155]:
+                - heading "Annual partnership won" [level=3] [ref=e156]
+                - paragraph [ref=e157]: Fern & Co · USD 32,000
+              - time [ref=e158]: Dec 04
+    - generic [ref=e159]:
+      - generic [ref=e160]:
+        - generic [ref=e161]:
+          - heading "Pipeline" [level=1] [ref=e162]
+          - paragraph [ref=e163]: Every opportunity, from first conversation to close.
+        - button "+ Add deal" [ref=e164] [cursor=pointer]
+      - generic [ref=e165]:
+        - generic [ref=e166]:
+          - text: Open pipeline
+          - strong [ref=e167]: USD 180,000
+        - generic [ref=e168]:
+          - text: Expected revenue
+          - strong [ref=e169]: USD 80,500
+        - generic [ref=e170]: Move deals using their stage menu
+      - generic [ref=e171]:
+        - generic [ref=e172]:
+          - generic [ref=e173]:
+            - heading "New" [level=3] [ref=e174]
+            - generic [ref=e176]: "2"
+          - generic [ref=e177]: USD 30,000
+          - paragraph [ref=e178]: USD 3,000 expected
+          - article [ref=e179]:
+            - heading "Field service rollout" [level=3] [ref=e180]
+            - paragraph [ref=e181]: Northstar Energy
+            - strong [ref=e182]: USD 18,000
+            - paragraph [ref=e183]: Maya Chen
+            - generic [ref=e184]:
+              - generic [ref=e185]: Dec 22
+              - generic [ref=e186]: 10%
+            - combobox "Move Field service rollout" [ref=e187] [cursor=pointer]:
+              - option "New" [selected]
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - article [ref=e188]:
+            - heading "Warehouse planning" [level=3] [ref=e189]
+            - paragraph [ref=e190]: Atlas Logistics
+            - strong [ref=e191]: USD 12,000
+            - paragraph [ref=e192]: Leo Martin
+            - generic [ref=e193]:
+              - generic [ref=e194]: Jan 08
+              - generic [ref=e195]: 10%
+            - combobox "Move Warehouse planning" [ref=e196] [cursor=pointer]:
+              - option "New" [selected]
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - button "+ Add deal" [ref=e197] [cursor=pointer]
+        - generic [ref=e198]:
+          - generic [ref=e199]:
+            - heading "Qualified" [level=3] [ref=e200]
+            - generic [ref=e202]: "2"
+          - generic [ref=e203]: USD 40,000
+          - paragraph [ref=e204]: USD 10,000 expected
+          - article [ref=e205]:
+            - heading "Customer portal" [level=3] [ref=e206]
+            - paragraph [ref=e207]: Cedar Works
+            - strong [ref=e208]: USD 24,000
+            - paragraph [ref=e209]: Nina Patel
+            - generic [ref=e210]:
+              - generic [ref=e211]: Dec 28
+              - generic [ref=e212]: 25%
+            - combobox "Move Customer portal" [ref=e213] [cursor=pointer]:
+              - option "New"
+              - option "Qualified" [selected]
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - article [ref=e214]:
+            - heading "Site expansion" [level=3] [ref=e215]
+            - paragraph [ref=e216]: Vale Manufacturing
+            - strong [ref=e217]: USD 16,000
+            - paragraph [ref=e218]: Owen Reed
+            - generic [ref=e219]:
+              - generic [ref=e220]: Jan 12
+              - generic [ref=e221]: 25%
+            - combobox "Move Site expansion" [ref=e222] [cursor=pointer]:
+              - option "New"
+              - option "Qualified" [selected]
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - button "+ Add deal" [ref=e223] [cursor=pointer]
+        - generic [ref=e224]:
+          - generic [ref=e225]:
+            - heading "Proposal" [level=3] [ref=e226]
+            - generic [ref=e228]: "2"
+          - generic [ref=e229]: USD 60,000
+          - paragraph [ref=e230]: USD 30,000 expected
+          - article [ref=e231]:
+            - heading "Regional rollout" [level=3] [ref=e232]
+            - paragraph [ref=e233]: Meridian Health
+            - strong [ref=e234]: USD 42,000
+            - paragraph [ref=e235]: Eva Brooks
+            - generic [ref=e236]:
+              - generic [ref=e237]: 2 days late
+              - generic [ref=e238]: 50%
+            - combobox "Move Regional rollout" [ref=e239] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal" [selected]
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - article [ref=e240]:
+            - heading "Service agreement" [level=3] [ref=e241]
+            - paragraph [ref=e242]: Haven Studio
+            - strong [ref=e243]: USD 18,000
+            - paragraph [ref=e244]: Sam Taylor
+            - generic [ref=e245]:
+              - generic [ref=e246]: Dec 21
+              - generic [ref=e247]: 50%
+            - combobox "Move Service agreement" [ref=e248] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal" [selected]
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost"
+          - button "+ Add deal" [ref=e249] [cursor=pointer]
+        - generic [ref=e250]:
+          - generic [ref=e251]:
+            - heading "Negotiation" [level=3] [ref=e252]
+            - generic [ref=e254]: "2"
+          - generic [ref=e255]: USD 50,000
+          - paragraph [ref=e256]: USD 37,500 expected
+          - article [ref=e257]:
+            - heading "Operations platform" [level=3] [ref=e258]
+            - paragraph [ref=e259]: Acme Industries
+            - strong [ref=e260]: USD 36,000
+            - paragraph [ref=e261]: Alex Morgan
+            - generic [ref=e262]:
+              - generic [ref=e263]: Dec 18
+              - generic [ref=e264]: 75%
+            - combobox "Move Operations platform" [ref=e265] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation" [selected]
+              - option "Won"
+              - option "Lost"
+          - article [ref=e266]:
+            - heading "Analytics renewal" [level=3] [ref=e267]
+            - paragraph [ref=e268]: Luma Systems
+            - strong [ref=e269]: USD 14,000
+            - paragraph [ref=e270]: Iris Park
+            - generic [ref=e271]:
+              - generic [ref=e272]: Dec 30
+              - generic [ref=e273]: 75%
+            - combobox "Move Analytics renewal" [ref=e274] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation" [selected]
+              - option "Won"
+              - option "Lost"
+          - button "+ Add deal" [ref=e275] [cursor=pointer]
+        - generic [ref=e276]:
+          - generic [ref=e277]:
+            - heading "Won" [level=3] [ref=e278]
+            - generic [ref=e280]: "1"
+          - generic [ref=e281]: USD 32,000
+          - paragraph [ref=e282]: USD 0 expected
+          - article [ref=e283]:
+            - heading "Annual partnership" [level=3] [ref=e284]
+            - paragraph [ref=e285]: Fern & Co
+            - strong [ref=e286]: USD 32,000
+            - paragraph [ref=e287]: Theo Blake
+            - generic [ref=e288]:
+              - generic [ref=e289]: Dec 04
+              - generic [ref=e290]: 100%
+            - combobox "Move Annual partnership" [ref=e291] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won" [selected]
+              - option "Lost"
+          - button "+ Add deal" [ref=e292] [cursor=pointer]
+        - generic [ref=e293]:
+          - generic [ref=e294]:
+            - heading "Lost" [level=3] [ref=e295]
+            - generic [ref=e297]: "1"
+          - generic [ref=e298]: USD 9,000
+          - paragraph [ref=e299]: USD 0 expected
+          - article [ref=e300]:
+            - heading "Pilot programme" [level=3] [ref=e301]
+            - paragraph [ref=e302]: Solace Labs
+            - strong [ref=e303]: USD 9,000
+            - paragraph [ref=e304]: Jules Kim
+            - generic [ref=e305]:
+              - generic [ref=e306]: Dec 02
+              - generic [ref=e307]: 0%
+            - combobox "Move Pilot programme" [ref=e308] [cursor=pointer]:
+              - option "New"
+              - option "Qualified"
+              - option "Proposal"
+              - option "Negotiation"
+              - option "Won"
+              - option "Lost" [selected]
+          - button "+ Add deal" [ref=e309] [cursor=pointer]
+    - paragraph [ref=e310]: Design study 01 · Fictional data · Dashboard and pipeline · Stage menus and follow-up completion are interactive. Changes reset on reload.
