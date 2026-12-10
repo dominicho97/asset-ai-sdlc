@@ -2,6 +2,15 @@
 
 ## Codex development setup
 
+### Session commands
+
+We use these slash commands inside a Codex CLI conversation:
+
+- `/status` shows session status, including token usage and available usage limits.
+- `/compact` summarizes the conversation to reduce context usage while retaining the main working context. Use it when a conversation gets long.
+
+Type these commands in the Codex prompt, rather than in PowerShell. See the [Codex command reference](https://developers.openai.com/codex/cli/slash-commands/).
+
 ### Python with uv
 
 We use uv to manage Python dependencies and run Python commands. The workspace instructions tell Codex to use `uv run` and `uv add`, never `pip install`.
