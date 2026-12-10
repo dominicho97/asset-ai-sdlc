@@ -24,14 +24,19 @@ Once the Python project is initialized, add dependencies with `uv add <package>`
 
 Playwright MCP gives Codex browser automation tools for opening pages, interacting with the UI, and inspecting results. Its tools are available in the Codex session used for this setup.
 
-For Codex CLI, register it once using:
+We added Playwright MCP to Codex using this exact command:
 
 ```powershell
 codex mcp add playwright -- npx -y @playwright/mcp@latest
+```
+
+To check the registered servers:
+
+```powershell
 codex mcp list
 ```
 
-This requires Codex CLI on PATH and Node.js 20 or newer. The `codex` command was not available in the terminal during documentation, so CLI registration was not verified here.
+This requires Codex CLI on PATH and Node.js 20 or newer.
 
 The CLI stores MCP configuration in `~/.codex/config.toml` (`C:\Users\<username>\.codex\config.toml` on Windows). The equivalent manual entry is:
 
@@ -68,13 +73,19 @@ The skill passed the skill-creator validator. See the [Codex skills documentatio
 
 ### Frontend design skill
 
-We installed the `frontend-design` skill from `anthropics/skills` for Codex by running this command from the project directory:
+For project-level skills in Codex, run `npx skills add` from the project directory with `-a codex`. We installed the `frontend-design` skill from `anthropics/skills` this way:
 
 ```powershell
 npx skills add anthropics/skills --skill frontend-design -a codex
 ```
 
 `--skill frontend-design` selects the skill, and `-a codex` targets Codex. The installed project skill is at [`.agents/skills/frontend-design/SKILL.md`](.agents/skills/frontend-design/SKILL.md).
+
+Use the same pattern to add other skills at project level:
+
+```text
+npx skills add <owner/repository> --skill <skill-name> -a codex
+```
 
 It guides visual design when building or reshaping UI, including typography, layout, and aesthetic direction. Use it alongside the project's `brand` skill to keep designs consistent with our brand guidelines. For example:
 
