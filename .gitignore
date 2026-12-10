@@ -211,6 +211,15 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Accountable runtime and validation artifacts
+node_modules/
+data/
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.lock
+playwright-report/
+test-results/
+
 # PyPI configuration file
 .pypirc
 
