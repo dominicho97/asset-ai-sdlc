@@ -65,3 +65,19 @@ Use $brand to style the dashboard.
 ```
 
 The skill passed the skill-creator validator. See the [Codex skills documentation](https://developers.openai.com/codex/skills/) for how skills are selected and invoked.
+
+### Frontend design skill
+
+We installed the `frontend-design` skill from `anthropics/skills` for Codex by running this command from the project directory:
+
+```powershell
+npx skills add anthropics/skills --skill frontend-design -a codex
+```
+
+`--skill frontend-design` selects the skill, and `-a codex` targets Codex. The installed project skill is at [`.agents/skills/frontend-design/SKILL.md`](.agents/skills/frontend-design/SKILL.md).
+
+It guides visual design when building or reshaping UI, including typography, layout, and aesthetic direction. Use it alongside the project's `brand` skill to keep designs consistent with our brand guidelines. For example:
+
+```text
+Use $frontend-design and $brand to design the dashboard.
+```
