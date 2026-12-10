@@ -1,5 +1,13 @@
 The project has not yet started.
 
+- Added the README Build plan stage, documenting intent/spec inputs, the four-section plan and unit/E2E proof, feasibility review and further interrogation prompts. Clarified that application code and planned tests are not implemented yet.
+
+- Interrogated and expanded `docs/plan.md` for a standalone engineering handoff: explicit scope/fields/API contracts, atomic board movement, cache invalidation, network ambiguity, reset safety, startup/test lifecycle, highest-risk milestone, rejected alternatives and concrete acceptance examples. Remaining feasibility checks are identified; no application code or tests were implemented in this documentation step.
+
+- Reviewed `docs/plan.md` for delivery feasibility and revised sequencing into end-to-end milestones. Added early drag-and-drop/offline feasibility checks, explicit browser restart fixtures, cross-platform validation infrastructure/dependencies and guidance to avoid duplicated test coverage. No application code was written; no delivery date is committed.
+
+- Created `docs/plan.md` from intent and specification with four sections: files that change, order of work, risks and proof. Proof lists planned pytest, Vitest, API/database integration and Playwright end-to-end coverage plus manual release checks. No application code was written for this planning step.
+
 - Added the Design stage to the README's Anthropic SDLC workflow: intent-to-spec prompt, HTML mockup and Playwright screenshot prompt, links to all options, and the selected dashboard 02 / pipeline 03 combination.
 
 - Selected visual direction: mockup 02's dashboard and navigation with mockup 03's pipeline board (muted columns, white cards and dot stage headers). Combined in `docs/mockups/04-selected-direction.html` with a visually reviewed Playwright screenshot beside it. Original options remain available.

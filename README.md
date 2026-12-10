@@ -139,3 +139,28 @@ Take a screenshot of each with Playwright and save it beside the HTML.
 - **Pipeline perspective:** [HTML](docs/mockups/03-pipeline-perspective.html) · [Screenshot](docs/mockups/03-pipeline-perspective.png)
 
 We chose mockup 2's dashboard and navigation with mockup 3's pipeline board. The combined [selected mockup](docs/mockups/04-selected-direction.html) and its [screenshot](docs/mockups/04-selected-direction.png) are saved alongside the original options, and the decision is recorded in `docs/spec.md`. These mockups are visual references for implementation, with a few interactive controls rather than a complete application.
+
+### Build plan
+
+Before implementing the application, we used [docs/intent.md](docs/intent.md) and [docs/spec.md](docs/spec.md) to create [docs/plan.md](docs/plan.md) with four sections: files that change, order of work, risks, and proof. Proof lists the planned unit and end-to-end (E2E) tests.
+
+```text
+Read docs/intent.md and docs/spec.md and write docs/plan.md with four
+sections: files that change, order of work, risks and proof.
+Proof lists the unit and end-to-end tests. Don't write any code yet.
+```
+
+We then reviewed delivery feasibility and challenged the plan to expose missing decisions, failure modes, and alternatives:
+
+```text
+Review docs/plan.md to be sure delivery is realistic.
+```
+
+```text
+Interrogate the plan by asking what the change could break, which step
+is most risky, and what other options Codex chose not to do.
+Iterate until an engineer who has never seen the conversation could
+implement the change from the plan alone.
+```
+
+This refined the work into end-to-end milestones and added explicit API contracts, business rules, transaction and recovery behavior, rejected alternatives, and concrete acceptance examples. At the end of this stage, `docs/plan.md` is the implementation handoff; application code and the planned tests have not been implemented yet.
