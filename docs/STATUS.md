@@ -1,5 +1,9 @@
 The project has not yet started.
 
+- Added the intent-refinement interview prompt to `README.md`, including the preference for yes/no questions one at a time.
+
+- Updated `docs/intent.md` after the scope interview: B2B salesperson workflow, all listed features required with no fixed deadline, optional contact organizations, required deal main contacts, blocked deletion of linked organizations/contacts, stage probability defaults with editable Won/Lost values, automatic customer status on a win, offline use after installation, fictional data and a full-sales-day acceptance scenario.
+
 - Added README notes on `/status` for usage and `/compact` for reducing conversation context in Codex CLI.
 
 - Added root `settings.local.json` with the standard Playwright MCP server definition. Codex uses `config.toml` rather than this JSON file; client registration is separate.
