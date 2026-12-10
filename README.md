@@ -2,19 +2,6 @@
 
 ## Codex development setup
 
-### Refine the project intent through an interview
-
-We asked Codex to read the intent and interview us before updating it. Use this prompt to make `docs/intent.md` more detailed:
-
-```text
-Read docs/intent.md and interview me about anything unclear or missing:
-scope, users, constraints, and what success looks like.
-Ask yes/no questions one at a time, and ask a follow-up when an answer
-needs more detail. Then update docs/intent.md with my answers.
-```
-
-This helped us agree on the target user, required MVP features, record relationships, deletion rules, deal probabilities, offline use, and concrete success criteria.
-
 ### Session commands
 
 We use these slash commands inside a Codex CLI conversation:
@@ -114,3 +101,18 @@ It guides visual design when building or reshaping UI, including typography, lay
 ```text
 Use $frontend-design and $brand to design the dashboard.
 ```
+
+## Anthropic SDLC
+
+### Plan stage: refine the project intent
+
+The first step in the plan stage is to clarify the intent through an interview. We asked Codex to read the intent and interview us before updating it. Use this prompt to make `docs/intent.md` more detailed:
+
+```text
+Read docs/intent.md and interview me about anything unclear or missing:
+scope, users, constraints, and what success looks like.
+Ask yes/no questions one at a time, and ask a follow-up when an answer
+needs more detail. Then update docs/intent.md with my answers.
+```
+
+This helped us agree on the target user, required MVP features, record relationships, deletion rules, deal probabilities, offline use, and concrete success criteria.

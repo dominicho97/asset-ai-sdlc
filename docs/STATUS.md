@@ -1,5 +1,7 @@
 The project has not yet started.
 
+- Moved the README intent interview section to the bottom under `Anthropic SDLC`, as the first step of the plan stage.
+
 - Added the intent-refinement interview prompt to `README.md`, including the preference for yes/no questions one at a time.
 
 - Updated `docs/intent.md` after the scope interview: B2B salesperson workflow, all listed features required with no fixed deadline, optional contact organizations, required deal main contacts, blocked deletion of linked organizations/contacts, stage probability defaults with editable Won/Lost values, automatic customer status on a win, offline use after installation, fictional data and a full-sales-day acceptance scenario.
