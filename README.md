@@ -140,7 +140,7 @@ Take a screenshot of each with Playwright and save it beside the HTML.
 
 We chose mockup 2's dashboard and navigation with mockup 3's pipeline board. The combined [selected mockup](docs/mockups/04-selected-direction.html) and its [screenshot](docs/mockups/04-selected-direction.png) are saved alongside the original options, and the decision is recorded in `docs/spec.md`. These mockups are visual references for implementation, with a few interactive controls rather than a complete application.
 
-### Build plan
+### Build stage
 
 Before implementing the application, we used [docs/intent.md](docs/intent.md) and [docs/spec.md](docs/spec.md) to create [docs/plan.md](docs/plan.md) with four sections: files that change, order of work, risks, and proof. Proof lists the planned unit and end-to-end (E2E) tests.
 
