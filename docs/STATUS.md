@@ -6,7 +6,7 @@ Prerequisites: Node.js 24 or later, Python 3.12 managed through uv, and Google C
 
 - `npm run dev`: start both localhost services; open http://127.0.0.1:5173. Ctrl+C stops the owned service trees. Ports already in use cause a clear failure.
 - `npm run seed`: stop the app first, then explicitly replace the current dataset with fictional examples. Reset refuses while the app holds its database lock.
-- `npm test`: non-watch Vitest, pytest through uv, then isolated Chrome tests. It checks the demo database digest before/after. Tests never reuse developer services.
+- `npm test`: runs non-watch Vitest, pytest through uv, and isolated Playwright tests in Chrome. It continues through every suite after a failure, exits nonzero if any suite fails, and checks that tests leave the demo database unchanged. Tests use their own services.
 - `npm run build`: TypeScript compilation and production frontend build.
 
 Daily Python execution uses `uv run --offline --no-sync`; installation is separate. The default database is `data/accountable.sqlite3`, resolved from the repository root. `ACCOUNTABLE_DB_PATH` supports an absolute override. Test mode refuses the default demo path. Runtime data and reports are ignored by Git.
@@ -23,6 +23,7 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 - Node 24.17.0, Python 3.12.11, Chrome 158.0.8127.108. `npm.cmd run build` passed TypeScript and the production build. Vite reports a bundle size warning for the chart-heavy frontend chunk.
 - `npm.cmd test` passed 11 Vitest tests, 48 pytest tests and 20 Playwright scenarios. It verified that the demo database digest did not change. The final focused pipeline run passed 5 scenarios, including pointer drops between cards. The final Vitest rerun passed all 11 tests, including exact cent display up to the accepted per-deal limit.
+- Fault injection verified the test runner invokes all three suites even when a suite fails, a child cannot start, or a child terminates by signal. Each failure returned exit code `1`. A fresh `npm.cmd test` run returned `0` with all 79 tests passing. The full output is in `.cache/npm-test-output.log`.
 - Chrome ran at 1280 × 720, with a second visual pass at 1600 × 1100. Dashboard and board screenshots are in the [Playwright report](../playwright-report/index.html) and `test-results/visual-review-dashboard-and-pipeline-at-*`. The sales-day and record-detail dialog screenshots are report attachments. After visual review, the forms were compacted and the focused visual, deal and accessibility rerun passed all 4 scenarios. The reviewed final captures are under `.cache/final-visual/`. Browser tests fail on unexpected console errors and uncaught page errors.
 
 | Intent criterion | Windows evidence |
