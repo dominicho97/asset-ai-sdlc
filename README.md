@@ -187,3 +187,29 @@ Start the application, use Playwright to compare it with our chosen mockup, and 
 ```
 
 We captured the mockup and the app before and after the changes at 1280 × 720 and 1600 × 1100. The comparison led to updates to the sidebar, dashboard metrics, revenue chart, follow-up panel, and pipeline cards. Local captures are in `.cache/mockup-review/`. On Windows, the final run passed 11 Vitest tests, 48 pytest tests, and 20 Playwright scenarios. See [docs/STATUS.md](docs/STATUS.md) for verification details.
+
+### Depploy and maintain stage
+
+We use the [review policy](docs/REVIEW.md) to review a working branch against `main` before merging. It calls for separate passes for bugs, security, and conformance with `docs/spec.md` and `docs/plan.md`. Important findings block the merge. The policy allows up to five optional nits.
+
+```text
+Review the current branch against main using docs/REVIEW.md.
+Report only. Skip style.
+```
+
+In this project the implementation was already on `main`, so the branch comparison had no changes. We asked for a review of the implementation on `main` itself.
+
+```text
+Use docs/REVIEW.md to review the implementation currently on main.
+Report only. Skip style.
+```
+
+After the review, we used a separate prompt to authorize fixes and retest. The follow-up also asked to include nits, which the first review had skipped.
+
+```text
+Record the issues discovered in docs/STATUS.md and fix them all,
+including any remaining nits. Rerun the full test suite from the
+repository root and record the results in docs/STATUS.md.
+```
+
+The review led to fixes for lost cents in large totals, case-insensitive search for accented names, and the startup error when `uv` is missing from PATH. The production build and all 80 tests passed after the fixes. [Review findings and verification](docs/STATUS.md#findings-from-the-review-of-main)

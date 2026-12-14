@@ -22,6 +22,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ### Implementation history
 
+- Documented the branch review, direct review of `main`, and follow-up fix prompts in the README's Depploy and maintain stage.
+
 - Added the README Testing stage with reusable prompts for the unified test runner and the Playwright comparison against the selected mockup.
 
 - Compared the live Dashboard and Pipeline with the selected mockup in Chrome at 1280 × 720 and 1600 × 1100. Matched the sidebar, dashboard summary panel, chart styling and follow-up hierarchy, and the pipeline columns and card layout. Playwright captures are in `.cache/mockup-review/`.
