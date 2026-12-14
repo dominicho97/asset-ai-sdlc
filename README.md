@@ -164,3 +164,26 @@ implement the change from the plan alone.
 ```
 
 This refined the work into end-to-end milestones and added explicit API contracts, business rules, transaction and recovery behavior, rejected alternatives, and concrete acceptance examples. At the end of this stage, `docs/plan.md` is the implementation handoff; application code and the planned tests have not been implemented yet.
+
+### Testing stage
+
+We set up one command at the repository root to run Vitest, pytest, and Playwright. Use this prompt to reproduce the setup.
+
+```text
+Make npm test at the repository root run the full Vitest, pytest, and
+Playwright suites in one command. Run pytest through uv. Continue through
+all three suites if one fails, and exit nonzero if any suite fails.
+Have Playwright start its own services with an isolated database, and
+verify that the tests leave the local application database unchanged.
+Run the command and verify both successful and failing runs.
+```
+
+Run `npm test` from the repository root. In Windows PowerShell, use `npm.cmd test` if script execution blocks `npm`. The browser tests start their own frontend and backend.
+
+We used the following prompt to review the live Dashboard and Pipeline against the [selected mockup](docs/mockups/04-selected-direction.html).
+
+```text
+Start the application, use Playwright to compare it with our chosen mockup, and fix any material or unexpected differences. show me the screenshots
+```
+
+We captured the mockup and the app before and after the changes at 1280 × 720 and 1600 × 1100. The comparison led to updates to the sidebar, dashboard metrics, revenue chart, follow-up panel, and pipeline cards. Local captures are in `.cache/mockup-review/`. On Windows, the final run passed 11 Vitest tests, 48 pytest tests, and 20 Playwright scenarios. See [docs/STATUS.md](docs/STATUS.md) for verification details.
