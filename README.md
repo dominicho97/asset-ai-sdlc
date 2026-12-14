@@ -188,7 +188,7 @@ Start the application, use Playwright to compare it with our chosen mockup, and 
 
 We captured the mockup and the app before and after the changes at 1280 × 720 and 1600 × 1100. The comparison led to updates to the sidebar, dashboard metrics, revenue chart, follow-up panel, and pipeline cards. Local captures are in `.cache/mockup-review/`. On Windows, the final run passed 11 Vitest tests, 48 pytest tests, and 20 Playwright scenarios. See [docs/STATUS.md](docs/STATUS.md) for verification details.
 
-### Depploy and maintain stage
+### Deploy and maintain stage
 
 We use the [review policy](docs/REVIEW.md) to review a working branch against `main` before merging. It calls for separate passes for bugs, security, and conformance with `docs/spec.md` and `docs/plan.md`. Important findings block the merge. The policy allows up to five optional nits.
 
