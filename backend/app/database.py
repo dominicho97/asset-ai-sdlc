@@ -47,6 +47,7 @@ def open_database(path):
         # sqlite3's connection API enables foreign keys without handwritten SQL.
         import sqlite3
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
+        connection.create_function("casefold", 1, casefold, deterministic=True)
 
     with engine.begin() as conn:
         version = conn.execute(select(settings.c.value).where(settings.c.key == "schema_version")).scalar_one_or_none() if inspect(conn).has_table(settings.name) else None
@@ -63,4 +64,8 @@ def open_database(path):
             from backend.app.seed import seed
             seed(conn)
     return engine
+
+
+def casefold(value: str | None) -> str | None:
+    return value.casefold() if value is not None else None
 

@@ -2,19 +2,19 @@ import {useState} from 'react';
 import {useQuery, useQueryClient, keepPreviousData} from '@tanstack/react-query';
 import {Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {api} from '../lib/api';
-import {dateOnly, money} from '../format';
+import {dateOnly, money, type AggregateCents} from '../format';
 import {title, type Stage} from '../deals';
 import type {TimelineEvent} from '../activities';
 import {EventContent} from '../components/Timeline';
 import {DealForm} from '../components/DealForm';
 import {FollowUps, type FollowUp} from '../components/FollowUps';
 
-interface Month {month:string;won_value_cents:number;won_count:number}
+interface Month {month:string;won_value_cents:AggregateCents;won_count:number}
 interface Dashboard {
   today:string;
-  metrics:{open_value_cents:number;expected_revenue_cents:number;won_this_month_cents:number;won_this_month_count:number};
+  metrics:{open_value_cents:AggregateCents;expected_revenue_cents:AggregateCents;won_this_month_cents:AggregateCents;won_this_month_count:number};
   months:Month[];
-  pipeline:{stage:Stage;count:number;value_cents:number}[];
+  pipeline:{stage:Stage;count:number;value_cents:AggregateCents}[];
   follow_ups:FollowUp[];
   recent_activity:TimelineEvent[];
   recent_total:number;
@@ -36,9 +36,9 @@ function Charts({months}:{months:Month[]}) {
             <CartesianGrid vertical={false} stroke="#e1e9eb"/>
             <XAxis dataKey="month" tickFormatter={monthNameTick} tickLine={false}/>
             <YAxis width={93} tickFormatter={moneyTick} tickLine={false} axisLine={false}/>
-            <Tooltip formatter={value=>money(Number(value))} labelFormatter={value=>monthName(String(value),true)}/>
-            <Area dataKey="won_value_cents" fill="#e2faf2" stroke="none" tooltipType="none" isAnimationActive={false}/>
-            <Line dataKey="won_value_cents" name="Revenue won" stroke="#007b59" strokeWidth={3} dot={{fill:'#06d6a0',stroke:'#fff',strokeWidth:2,r:5}} isAnimationActive={false}/>
+            <Tooltip formatter={(_value,_name,item)=>money(item.payload.won_value_cents)} labelFormatter={value=>monthName(String(value),true)}/>
+            <Area dataKey={revenuePlotValue} fill="#e2faf2" stroke="none" tooltipType="none" isAnimationActive={false}/>
+            <Line dataKey={revenuePlotValue} name="Revenue won" stroke="#007b59" strokeWidth={3} dot={{fill:'#06d6a0',stroke:'#fff',strokeWidth:2,r:5}} isAnimationActive={false}/>
           </ComposedChart>
         </ResponsiveContainer>
       </figure>
@@ -59,7 +59,9 @@ function Charts({months}:{months:Month[]}) {
 }
 
 const monthNameTick=(value:string)=>monthName(value);
-const moneyTick=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',currencyDisplay:'code',notation:'compact',maximumFractionDigits:2}).format(cents/100);
+const revenuePlotValue=(month:Month)=>Number(month.won_value_cents);
+const compactUsd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',currencyDisplay:'code',notation:'compact',maximumFractionDigits:2});
+const moneyTick=(cents:number)=>compactUsd.format(cents/100);
 
 export function DashboardPage() {
   const [limit,setLimit]=useState(10);

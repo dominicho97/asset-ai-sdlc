@@ -23,7 +23,7 @@ def listing(request: Request, q: str = "", sort: str = "name", direction: str = 
         raise Problem(422, "validation", "Choose a valid sort field", {"sort": "Invalid sort field"})
     statement = select(organizations)
     if q.strip():
-        statement = statement.where(or_(*(func.lower(organizations.c[field]).contains(q.strip().lower(), autoescape=True) for field in ("name", "website", "industry"))))
+        statement = statement.where(or_(*(func.casefold(organizations.c[field]).contains(q.strip().casefold(), autoescape=True) for field in ("name", "website", "industry"))))
     column = func.lower(organizations.c[sort])
     statement = statement.order_by(column.desc() if direction == "desc" else column.asc(), organizations.c.id.asc())
     with request.app.state.engine.connect() as conn:

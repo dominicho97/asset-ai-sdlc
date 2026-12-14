@@ -39,3 +39,15 @@ def test_dashboard_money_rounds_once_and_groups_current_wins(client, monkeypatch
     assert len({event["id"] for event in updated["recent_activity"]}) == updated["recent_total"]
     assert [event["id"] for event in dashboard["recent_activity"]] == [event["id"] for event in updated["recent_activity"]
         if event["kind"] != "stage"][:10]
+
+    max_cents = 9_007_199_254_740_991
+    for stage in ("new", "won"):
+        create(stage, max_cents, 100)
+        create(stage, 2, 100)
+    board = client.get("/api/pipeline").json()
+    dashboard = client.get("/api/dashboard").json()
+    assert board["columns"][0]["expected_revenue_cents"] == str(max_cents + 2 + 4000)
+    assert board["totals"]["expected_revenue_cents"] == str(max_cents + 2 + 9001)
+    assert dashboard["metrics"]["open_value_cents"] == board["totals"]["value_cents"]
+    assert dashboard["metrics"]["won_this_month_cents"] == str(max_cents + 2 + 40000)
+    assert dashboard["months"][-1]["won_value_cents"] == dashboard["metrics"]["won_this_month_cents"]

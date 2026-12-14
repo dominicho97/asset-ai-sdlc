@@ -6,10 +6,10 @@ import {SortableContext,sortableKeyboardCoordinates,useSortable,verticalListSort
 import {CSS} from '@dnd-kit/utilities';
 import {api, ApiError} from '../lib/api';
 import {closed, defaults, stages, title, type Deal, type Stage} from '../deals';
-import {dateOnly, money, percent} from '../format';
+import {aggregateCents, dateOnly, money, percent, type AggregateCents} from '../format';
 import {DealForm} from '../components/DealForm';
 
-interface Totals {value_cents:number; expected_revenue_cents:number}
+interface Totals {value_cents:AggregateCents; expected_revenue_cents:AggregateCents}
 interface Column extends Totals {stage:Stage; count:number; deals:Deal[]}
 export interface Board {revision:number; totals:Totals; columns:Column[]}
 type Move = {id:string; stage:Stage; index:number};
@@ -18,7 +18,7 @@ const key = ['pipeline'];
 function totals(cards: Deal[], weighted = true): Totals {
   const value = cards.reduce((sum, card)=>sum+BigInt(card.value_cents),0n);
   const fraction = weighted ? cards.reduce((sum, card)=>sum+BigInt(card.value_cents)*BigInt(card.probability),0n) : 0n;
-  return {value_cents:Number(value),expected_revenue_cents:Number((fraction+50n)/100n)};
+  return {value_cents:aggregateCents(value),expected_revenue_cents:aggregateCents((fraction+50n)/100n)};
 }
 
 export function preview(board: Board, {id,stage,index}: Move): Board {

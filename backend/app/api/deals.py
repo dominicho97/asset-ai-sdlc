@@ -17,7 +17,7 @@ def listing(request: Request, q: str = "", sort: str = "name", direction: str = 
         raise Problem(422, "validation", "Choose a valid sort field", {"sort": "Invalid sort field"})
     statement = service.projection
     if q.strip():
-        statement = statement.where(or_(*(func.lower(column).contains(q.strip().lower(), autoescape=True)
+        statement = statement.where(or_(*(func.casefold(column).contains(q.strip().casefold(), autoescape=True)
             for column in (deals.c.name, organizations.c.name, contacts.c.name))))
     column = columns[sort]
     if isinstance(column.type, String):

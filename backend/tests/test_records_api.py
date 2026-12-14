@@ -41,3 +41,24 @@ def test_deal_search_sort_and_required_relationships(client):
     assert [row["id"] for row in result["items"]] == [items[2]["id"],*expected]
     assert client.get("/api/deals?sort=position").status_code == 422
     assert client.patch("/api/deals/"+items[0]["id"], json={"position":10}).status_code == 422
+
+
+def test_search_casefolds_unicode_across_record_types(client):
+    org = client.post("/api/organizations", json={"name": "Élodie Straße %"}).json()["item"]
+    contact = client.post("/api/contacts", json={
+        "name": "Åsa Buyer", "organization_id": org["id"],
+    }).json()["item"]
+    deal = client.post("/api/deals", json={
+        "name": "Über contract", "organization_id": org["id"], "main_contact_id": contact["id"],
+        "value_cents": 200, "expected_close_date": "2026-12-10",
+    }).json()["item"]
+    for resource, query, item in (
+        ("organizations", "élodie STRASSE %", org),
+        ("contacts", "åsa", contact),
+        ("contacts", "strasse", contact),
+        ("deals", "über", deal),
+        ("deals", "ÅSA", deal),
+        ("deals", "élodie", deal),
+    ):
+        response = client.get(f"/api/{resource}", params={"q": query})
+        assert [row["id"] for row in response.json()["items"]] == [item["id"]]

@@ -1,15 +1,16 @@
 from sqlalchemy import select
 
+from backend.app.contracts import aggregate_cents
 from backend.app.database import deals, settings
 from backend.app.errors import Problem
 from backend.app.services import deals as service
 
 
 def money_totals(cards, *, include_expected=True):
+    weighted = sum(card["value_cents"] * card["probability"] for card in cards) if include_expected else 0
     return {
-        "value_cents": sum(card["value_cents"] for card in cards),
-        "expected_revenue_cents": (sum(card["value_cents"] * card["probability"] for card in cards) + 50) // 100
-        if include_expected else 0,
+        "value_cents": aggregate_cents(sum(card["value_cents"] for card in cards)),
+        "expected_revenue_cents": aggregate_cents((weighted + 50) // 100),
     }
 
 

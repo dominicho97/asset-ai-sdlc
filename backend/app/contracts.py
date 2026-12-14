@@ -63,8 +63,14 @@ class ContactPatch(Contact):
 
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
-Cents = Annotated[int, Field(strict=True, ge=0, le=9_007_199_254_740_991)]
+MAX_SAFE_JSON_INTEGER = 9_007_199_254_740_991
+Cents = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_JSON_INTEGER)]
 Probability = Annotated[int, Field(strict=True, ge=0, le=100)]
+
+
+def aggregate_cents(value: int) -> int | str:
+    """Keep ordinary JSON amounts numeric and preserve larger amounts exactly."""
+    return value if value <= MAX_SAFE_JSON_INTEGER else str(value)
 
 
 class Deal(BaseModel):

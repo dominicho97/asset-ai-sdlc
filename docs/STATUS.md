@@ -13,6 +13,15 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ## Implementation and verification
 
+### Findings from the review of main
+
+- Dashboard and pipeline aggregates could lose cents when the sum of valid deals exceeded JavaScript's safe integer range. The API now sends larger aggregates as decimal strings and the browser preserves exact cents in totals, chart tooltips and move previews.
+- Case-insensitive searches could miss names with accented uppercase letters. Organization, contact and deal searches now apply Unicode case folding to both stored text and the search term.
+- Starting the app with `uv` missing from PATH could crash with an unhandled process error. The launcher now reports the missing command and exits nonzero.
+- Verified the missing-`uv` case with a restricted PATH. On Windows, `npm.cmd run build` passed and `npm.cmd test` passed 11 Vitest tests, 49 pytest tests and 20 Playwright scenarios.
+
+### Implementation history
+
 - Added the README Testing stage with reusable prompts for the unified test runner and the Playwright comparison against the selected mockup.
 
 - Compared the live Dashboard and Pipeline with the selected mockup in Chrome at 1280 × 720 and 1600 × 1100. Matched the sidebar, dashboard summary panel, chart styling and follow-up hierarchy, and the pipeline columns and card layout. Playwright captures are in `.cache/mockup-review/`.

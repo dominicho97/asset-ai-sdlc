@@ -13,4 +13,14 @@ test('optimistic move preserves the snapshot, resets stage probability and exclu
   expect(result.columns[1].deals[0].probability).toBe(100);
   expect(result.totals).toEqual({value_cents:0,expected_revenue_cents:0});
   expect(board.columns[0].deals[0]).toEqual(card);
+
+  const largeBoard: Board = {...board,columns:[{
+    ...board.columns[0], count:2, deals:[
+      {...card,value_cents:Number.MAX_SAFE_INTEGER,probability:100},
+      {...card,id:'b',value_cents:2,probability:100,position:1},
+    ],
+  }]};
+  expect(preview(largeBoard,{id:'a',stage:'proposal',index:1}).totals).toEqual({
+    value_cents:'9007199254740993',expected_revenue_cents:'9007199254740993',
+  });
 });

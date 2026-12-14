@@ -34,7 +34,7 @@ def listing(request: Request, q: str = "", status: Literal["lead", "qualified", 
         raise Problem(422, "validation", "Choose a valid sort field", {"sort": "Invalid sort field"})
     statement = projection
     if q.strip():
-        statement = statement.where(or_(*(func.lower(column).contains(q.strip().lower(), autoescape=True) for column in (contacts.c.name, contacts.c.email, organizations.c.name))))
+        statement = statement.where(or_(*(func.casefold(column).contains(q.strip().casefold(), autoescape=True) for column in (contacts.c.name, contacts.c.email, organizations.c.name))))
     if status:
         statement = statement.where(contacts.c.status == status)
     column = func.lower(columns[sort])

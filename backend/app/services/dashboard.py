@@ -1,6 +1,7 @@
 from sqlalchemy import select
 
 from backend.app import clock
+from backend.app.contracts import aggregate_cents
 from backend.app.database import activities, deals
 from backend.app.services import activities as activity_service, deals as deal_service, pipeline
 
@@ -27,6 +28,8 @@ def dashboard(conn, recent_limit):
                 month["won_value_cents"] += deal["value_cents"]
                 month["won_count"] += 1
     current = months[month_key(today)]
+    for month in months.values():
+        month["won_value_cents"] = aggregate_cents(month["won_value_cents"])
     records = [activity_service.event(row) for row in conn.execute(activity_service.projection).mappings()]
     follow_ups = sorted(
         ({**event, "overdue": event["follow_up_date"] < today.isoformat()}
