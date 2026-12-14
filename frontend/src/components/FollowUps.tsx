@@ -27,12 +27,13 @@ export function FollowUps({items,today}:{items:FollowUp[];today:string}) {
       setBusy(undefined);
     }
   }
-  return <section aria-labelledby="followups-title">
-    <div className="dashboard-panel-title"><h2 id="followups-title">Follow-ups</h2><span>{items.length} to do</span></div>
+  return <section className="dashboard-followups" aria-labelledby="followups-title">
+    <h2 id="followups-title">Follow-ups</h2>
+    {items.length > 0 && <p className="followups-summary">{items.length} {items.length === 1 ? 'follow-up' : 'follow-ups'} to do</p>}
     {error && <p role="alert">{error}</p>}
     {items.length ? <ul className="followups" tabIndex={0} aria-label="Outstanding follow-ups">
       {items.map(item=><li key={item.id}>
-        <button className="complete-task" aria-label={'Complete '+item.description} disabled={!!busy} onClick={()=>complete(item)}>{busy===item.id?'…':'✓'}</button>
+        <button className="complete-task" aria-label={'Complete '+item.description} disabled={!!busy} onClick={()=>complete(item)}>{busy===item.id?'…':null}</button>
         <div><strong>{item.description}</strong>
           <Link to={'/'+item.source.resource+'/'+item.source.id+'#timeline'}>{item.source.name}</Link>
           <span className={item.overdue?'late-label':undefined}>{item.overdue?'Overdue · ':item.follow_up_date===today?'':'Upcoming · '}{item.follow_up_date===today?'Today':dateOnly(item.follow_up_date)}</span>

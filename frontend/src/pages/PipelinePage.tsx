@@ -43,8 +43,9 @@ function Card({card, index, count, busy, onMove, board}: {
       <button ref={sortable.setActivatorNodeRef} {...sortable.attributes} {...sortable.listeners} className="drag-handle"
         disabled={busy} aria-label={'Move '+card.name}>↕</button></div>
     <p>{card.organization_name}</p>
-    <p className="card-figures"><span>{money(card.value_cents)}</span><span>{percent(card.probability)}</span></p>
-    <p>{dateOnly(card.expected_close_date)} {card.late && <strong className="late-label">Late</strong>}</p>
+    <strong className="card-amount">{money(card.value_cents)}</strong>
+    <p className="card-person">{card.main_contact_name}</p>
+    <div className="card-figures"><span>{dateOnly(card.expected_close_date)} {card.late && <strong className="late-label">Late</strong>}</span><span>{percent(card.probability)}</span></div>
     <div className="card-controls">
       <select aria-label={'Stage for '+card.name} value={card.stage} disabled={busy}
         onChange={event=>{const stage=event.target.value as Stage;onMove({id:card.id,stage,index:board.columns.find(column=>column.stage===stage)!.deals.length});}}>
@@ -146,7 +147,7 @@ export function PipelinePage() {
   }
 
   return <>
-    <div className="page-heading"><h1>Pipeline</h1><button className="primary" disabled={!board || busy || locked} onClick={()=>setCreate('new')}>Add deal</button></div>
+    <div className="page-heading pipeline-heading"><div><h1>Pipeline</h1><p>Every opportunity, from first conversation to close.</p></div><button className="primary add-deal" disabled={!board || busy || locked} onClick={()=>setCreate('new')}>Add deal</button></div>
     {notice && <p role="alert">{notice} {retry && <button disabled={busy} onClick={()=>move(retry)}>Retry move</button>}
       {locked && <button disabled={query.isFetching} onClick={async()=>{if (!(await refresh()).isError) setNotice('The board is up to date.');}}>Refresh board</button>}</p>}
     {busy && <p role="status">Saving move…</p>}

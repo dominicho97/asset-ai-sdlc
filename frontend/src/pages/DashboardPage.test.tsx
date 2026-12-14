@@ -4,7 +4,7 @@ import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {DashboardPage} from './DashboardPage';
 
 vi.mock('recharts',()=>({
-  ResponsiveContainer:()=>null, Bar:()=>null,BarChart:()=>null,CartesianGrid:()=>null,Line:()=>null,LineChart:()=>null,
+  ResponsiveContainer:()=>null, Area:()=>null,Bar:()=>null,BarChart:()=>null,CartesianGrid:()=>null,Line:()=>null,ComposedChart:()=>null,
   Tooltip:()=>null,XAxis:()=>null,YAxis:()=>null,
 }));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});

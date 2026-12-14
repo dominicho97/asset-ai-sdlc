@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useQuery, useQueryClient, keepPreviousData} from '@tanstack/react-query';
-import {Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {api} from '../lib/api';
 import {dateOnly, money} from '../format';
 import {title, type Stage} from '../deals';
@@ -29,22 +29,23 @@ function Charts({months}:{months:Month[]}) {
   const revenue=months.map(row=>monthName(row.month,true)+' '+money(row.won_value_cents)).join(', ');
   const count=months.map(row=>monthName(row.month,true)+' '+row.won_count).join(', ');
   return <div className="dashboard-charts">
-    <section><h2>Revenue won</h2>
+    <section><div className="dashboard-panel-title"><h2>Revenue won</h2><span>{monthName(months[0].month)} – {monthName(months[months.length-1].month,true)}</span></div>
       <figure aria-label={'Revenue won by month: '+revenue}>
         <ResponsiveContainer width="100%" height={194} initialDimension={{width:350,height:194}}>
-          <LineChart data={months} margin={{top:12,right:14,bottom:0,left:5}}>
+          <ComposedChart data={months} margin={{top:12,right:14,bottom:0,left:5}}>
             <CartesianGrid vertical={false} stroke="#e1e9eb"/>
             <XAxis dataKey="month" tickFormatter={monthNameTick} tickLine={false}/>
             <YAxis width={93} tickFormatter={moneyTick} tickLine={false} axisLine={false}/>
             <Tooltip formatter={value=>money(Number(value))} labelFormatter={value=>monthName(String(value),true)}/>
-            <Line dataKey="won_value_cents" name="Revenue won" stroke="#007b59" strokeWidth={3} dot={{fill:'#06d6a0',r:4}} isAnimationActive={false}/>
-          </LineChart>
+            <Area dataKey="won_value_cents" fill="#e2faf2" stroke="none" tooltipType="none" isAnimationActive={false}/>
+            <Line dataKey="won_value_cents" name="Revenue won" stroke="#007b59" strokeWidth={3} dot={{fill:'#06d6a0',stroke:'#fff',strokeWidth:2,r:5}} isAnimationActive={false}/>
+          </ComposedChart>
         </ResponsiveContainer>
       </figure>
     </section>
-    <section><h2>Deals won</h2>
+    <section><div className="dashboard-panel-title"><h2>Deals won</h2><span>Last six months</span></div>
       <figure aria-label={'Deals won by month: '+count}>
-        <ResponsiveContainer width="100%" height={194} initialDimension={{width:220,height:194}}>
+        <ResponsiveContainer width="100%" height={140} initialDimension={{width:220,height:140}}>
           <BarChart data={months} margin={{top:12,right:4,bottom:0,left:0}}>
             <XAxis dataKey="month" tickFormatter={monthNameTick} tickLine={false} interval={0}/>
             <YAxis width={23} allowDecimals={false} tickLine={false} axisLine={false}/>
@@ -67,7 +68,8 @@ export function DashboardPage() {
   const query=useQuery({queryKey:['dashboard',limit],queryFn:()=>api<Dashboard>('/dashboard?recent_limit='+limit),placeholderData:keepPreviousData});
   const data=query.data;
   return <>
-    <div className="page-heading"><h1>Dashboard</h1>{data && <div className="dashboard-heading-actions"><time dateTime={data.today}>{dateOnly(data.today)}</time><button className="primary" onClick={()=>setAdding(true)}>Add deal</button></div>}</div>
+    <div className="dashboard-context"><span>Workspace / Sales</span>{data && <time dateTime={data.today}>{dateOnly(data.today)}</time>}</div>
+    <div className="page-heading dashboard-heading"><h1>Dashboard</h1>{data && <button className="primary add-deal" onClick={()=>setAdding(true)}>Add deal</button>}</div>
     {query.isPending ? <section role="status">Loading dashboard…</section> : query.error ? <section role="alert">
       <h2>API unavailable</h2><p>{query.error.message}</p><button onClick={()=>query.refetch()}>Try again</button>
     </section> : data && <div className="dashboard-grid">

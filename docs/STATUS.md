@@ -13,6 +13,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ## Implementation and verification
 
+- Compared the live Dashboard and Pipeline with the selected mockup in Chrome at 1280 × 720 and 1600 × 1100. Matched the sidebar, dashboard summary panel, chart styling and follow-up hierarchy, and the pipeline columns and card layout. Playwright captures are in `.cache/mockup-review/`.
+
 - Milestones 1–3 delivered the local services, organization and contact flows, database lifecycle, relationship validation and the board feasibility fixture. The Windows Chrome suite passed organization and contact workflows, backend restart, keyboard placement, pointer insertion and horizontal board scrolling.
 - Milestones 4–5 delivered deal CRUD, stage rules and customer promotion, activity CRUD, immutable stage history, timeline projections, follow-up completion and deletion rules. The isolated Windows Chrome deal and activity scenarios passed.
 - Milestone 6 connected the production board to revision-checked moves. The backend verifies insertion, reorder, rollback, stage history and normalized positions. The client previews moves and reconciles stale revisions and uncertain responses with the server.
