@@ -22,6 +22,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ### Implementation history
 
+- The GitHub Actions Validate workflow now uses Google Chrome from the hosted runner images. In run `49311338961`, Ubuntu failed while reinstalling Chrome and the matrix cancelled the other jobs. Each platform can now finish independently.
+
 - Documented the branch review, direct review of `main`, and follow-up fix prompts in the README's Depploy and maintain stage.
 
 - Added the README Testing stage with reusable prompts for the unified test runner and the Playwright comparison against the selected mockup.

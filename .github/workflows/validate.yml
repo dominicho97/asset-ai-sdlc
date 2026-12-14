@@ -3,6 +3,7 @@ on: [push, pull_request]
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -18,7 +19,7 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: uv sync --locked
-      - run: npx playwright install chrome
+      # The hosted runner images already include Google Chrome.
       - run: npm run build
       - run: npm test
       - uses: actions/upload-artifact@v4
