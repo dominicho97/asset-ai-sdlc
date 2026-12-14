@@ -1,0 +1,32 @@
+import {test, expect} from './fixtures/services';
+
+test('dashboard publishes local metrics and updates after a win, reopen and follow-up completion',async({page,services})=>{
+  const us = (cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100);
+  await page.goto(services.url);
+  await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible();
+  const figure=page.getByRole('figure',{name:/Revenue won by month/});
+  await expect(figure).toHaveAttribute('aria-label',/July 2026.*December 2026/);
+  const metrics=(await (await page.request.get(services.url+'/api/dashboard')).json()).metrics;
+  const won=page.locator('.dashboard-metrics section').filter({hasText:'Won this month'});
+  await expect(won).toContainText(us(metrics.won_this_month_cents));
+  await page.getByRole('link',{name:'Pipeline',exact:true}).click();
+  const name='Process review';
+  const stage=page.getByLabel('Stage for '+name,{exact:true});
+  await stage.selectOption('won');
+  await expect(page.getByText('Saving move…',{exact:true})).toHaveCount(0);
+  await page.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await expect(won).toContainText(us(metrics.won_this_month_cents + 125000*2));
+  await page.getByRole('link',{name:'Pipeline',exact:true}).click();
+  await stage.selectOption('new');
+  await expect(page.getByText('Saving move…',{exact:true})).toHaveCount(0);
+  await page.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await expect(won).toContainText(us(metrics.won_this_month_cents));
+  const tasks=page.getByRole('list',{name:'Outstanding follow-ups'});
+  const before=await tasks.getByRole('listitem').count();
+  await tasks.getByRole('button').first().click();
+  await expect(tasks.getByRole('listitem')).toHaveCount(before-1);
+  const recent=page.locator('.dashboard-events li');
+  await expect(recent).toHaveCount(10);
+  await page.getByRole('button',{name:'Show more'}).click();
+  await expect(recent).toHaveCount(20);
+});

@@ -8,6 +8,10 @@ from backend.app.database import open_database
 from backend.app.errors import Problem
 from backend.app.api.organizations import router
 from backend.app.api.contacts import router as contacts_router
+from backend.app.api.deals import router as deals_router
+from backend.app.api.activities import router as activities_router
+from backend.app.api.pipeline import router as pipeline_router
+from backend.app.api.dashboard import router as dashboard_router
 
 from backend.app.config import database_path
 
@@ -33,6 +37,10 @@ async def lifespan(app):
 app = FastAPI(title="Accountable", lifespan=lifespan)
 app.include_router(router)
 app.include_router(contacts_router)
+app.include_router(deals_router)
+app.include_router(activities_router)
+app.include_router(pipeline_router)
+app.include_router(dashboard_router)
 
 
 @app.exception_handler(Problem)

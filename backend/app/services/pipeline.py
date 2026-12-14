@@ -1,0 +1,41 @@
+from sqlalchemy import select
+
+from backend.app.database import deals, settings
+from backend.app.errors import Problem
+from backend.app.services import deals as service
+
+
+def money_totals(cards, *, include_expected=True):
+    return {
+        "value_cents": sum(card["value_cents"] for card in cards),
+        "expected_revenue_cents": (sum(card["value_cents"] * card["probability"] for card in cards) + 50) // 100
+        if include_expected else 0,
+    }
+
+
+def board(conn):
+    revision = conn.scalar(select(settings.c.value).where(settings.c.key == "revision"))
+    grouped = {stage: [] for stage in service.DEFAULTS}
+    for row in conn.execute(service.projection.order_by(deals.c.position, deals.c.id)).mappings():
+        grouped[row["stage"]].append(service.summarize(row))
+    columns = [
+        {"stage": stage, "count": len(cards), "deals": cards, **money_totals(cards, include_expected=stage not in service.CLOSED)}
+        for stage, cards in grouped.items()
+    ]
+    open_cards = [card for stage, cards in grouped.items() if stage not in service.CLOSED for card in cards]
+    return {"revision": revision, "totals": money_totals(open_cards), "columns": columns}
+
+
+def move(conn, id, stage, index, revision):
+    service.increment_revision(conn, revision)
+    current = service.get(conn, id)
+    source = current["stage"]
+    target_ids = service.ordered_ids(conn, stage, exclude=id)
+    if index > len(target_ids):
+        raise Problem(422, "validation", "Choose a position in the target column", {"insertion_index": "Position is outside the column"})
+    target_ids.insert(index, id)
+    if stage != source:
+        service.save(conn, {"stage": stage}, current, position=index)
+        service.set_order(conn, service.ordered_ids(conn, source))
+    service.set_order(conn, target_ids)
+    return board(conn)

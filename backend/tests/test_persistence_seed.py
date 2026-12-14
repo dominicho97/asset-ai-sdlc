@@ -15,8 +15,13 @@ def test_seed_once_empty_database_and_restart(tmp_path, monkeypatch):
         item = client.post("/api/organizations", json={"name": "Sentinel"}).json()["item"]
     with TestClient(app) as client:
         assert client.get(f'/api/organizations/{item["id"]}').json()["item"]["name"] == "Sentinel"
+        for deal in client.get("/api/deals").json()["items"]:
+            assert client.delete(f'/api/deals/{deal["id"]}').status_code == 204
         for contact in client.get("/api/contacts").json()["items"]:
-            assert client.delete(f'/api/contacts/{contact["id"]}').status_code == 204
+            parent = f'/api/contacts/{contact["id"]}'
+            for event in client.get(parent+"/timeline").json()["items"]:
+                assert client.delete(f'/api/activities/{event["id"]}').status_code == 204
+            assert client.delete(parent).status_code == 204
         for item in client.get("/api/organizations").json()["items"]:
             assert client.delete(f'/api/organizations/{item["id"]}').status_code == 204
     with TestClient(app) as client:

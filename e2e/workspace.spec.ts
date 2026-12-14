@@ -1,11 +1,11 @@
-﻿import {test,expect} from './fixtures/services';
+import {test,expect} from './fixtures/services';
 test('local smoke, cold-cache assets and owned backend restart',async({page,services})=>{
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
   await page.goto(services.url);
-  await expect(page.getByRole('heading',{name:'Accountable',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible();
   await services.restart();
   expect((await page.request.get(`${services.url}/api/health`)).ok()).toBeTruthy();
-  await page.reload();await expect(page.getByRole('link',{name:'Open board feasibility check'})).toBeVisible();
+  await page.reload();await expect(page.getByRole('heading',{name:'Current pipeline'})).toBeVisible();
 });
 test('board scrolls and accepts pointer and keyboard placement',async({page,services})=>{
   await page.goto(`${services.url}/feasibility`);

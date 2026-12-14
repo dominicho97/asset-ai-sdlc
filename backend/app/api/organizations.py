@@ -3,7 +3,8 @@ from uuid import uuid4
 from fastapi import APIRouter, Request, Response, Query
 from sqlalchemy import select, func, or_, delete
 from backend.app.contracts import Organization, OrganizationPatch
-from backend.app.database import organizations, contacts
+from backend.app.database import organizations, contacts, deals
+from backend.app.services import deals as deal_service
 from backend.app.errors import Problem
 
 router = APIRouter(prefix="/api/organizations")
@@ -44,7 +45,7 @@ def detail(id: str, request: Request):
     with request.app.state.engine.connect() as conn:
         item = record(conn, id)
         related = [dict(row) for row in conn.execute(select(contacts.c.id, contacts.c.name).where(contacts.c.organization_id == id).order_by(contacts.c.name, contacts.c.id)).mappings()]
-        return {"item": {**item, "contacts": related, "deals": []}}
+        return {"item": {**item, "contacts": related, "deals": deal_service.related(conn, deals.c.organization_id, id)}}
 
 
 @router.patch("/{id}")
@@ -60,7 +61,8 @@ def remove(id: str, request: Request):
     with request.app.state.engine.begin() as conn:
         record(conn, id)
         blockers = [{"resource": "contacts", **dict(row)} for row in conn.execute(select(contacts.c.id, contacts.c.name).where(contacts.c.organization_id == id)).mappings()]
+        blockers.extend({"resource": "deals", **row} for row in deal_service.related(conn, deals.c.organization_id, id))
         if blockers:
-            raise Problem(409, "dependencies", f"{len(blockers)} linked contacts block deletion. Reassign or delete them first.", dependencies=blockers)
+            raise Problem(409, "dependencies", f"{len(blockers)} linked records block deletion. Reassign or delete them first.", dependencies=blockers)
         conn.execute(delete(organizations).where(organizations.c.id == id))
     return Response(status_code=204)

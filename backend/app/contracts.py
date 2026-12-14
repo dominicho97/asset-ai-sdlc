@@ -1,5 +1,7 @@
+from datetime import date
+import re
 from typing import Annotated
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import AwareDatetime, model_validator, BaseModel, ConfigDict, StringConstraints, Field, field_validator
 from email_validator import validate_email, EmailNotValidError
 from urllib.parse import urlparse
 from typing import Literal
@@ -58,3 +60,76 @@ class Contact(BaseModel):
 
 class ContactPatch(Contact):
     name: Name = None
+
+
+Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
+Cents = Annotated[int, Field(strict=True, ge=0, le=9_007_199_254_740_991)]
+Probability = Annotated[int, Field(strict=True, ge=0, le=100)]
+
+
+class Deal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: Name
+    organization_id: Name
+    main_contact_id: Name
+    value_cents: Cents
+    expected_close_date: date
+    stage: Stage = "new"
+    probability: Probability = None
+    actual_close_date: date | None = None
+
+    @field_validator("expected_close_date", "actual_close_date", mode="before")
+    @classmethod
+    def date_only(cls, value):
+        return date_only(value)
+
+
+class DealPatch(Deal):
+    name: Name = None
+    organization_id: Name = None
+    main_contact_id: Name = None
+    value_cents: Cents = None
+    expected_close_date: date = None
+
+
+def date_only(value):
+    if value is not None and (not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
+        raise ValueError("Enter a date in YYYY-MM-DD format")
+    return value
+
+
+class ActivityFields(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["note", "call", "email"]
+    description: Name
+    occurred_at: AwareDatetime = None
+    follow_up_date: date | None = None
+
+    @field_validator("follow_up_date", mode="before")
+    @classmethod
+    def validate_date(cls, value):
+        return date_only(value)
+
+    @field_validator("occurred_at", mode="before")
+    @classmethod
+    def validate_time(cls, value):
+        if not isinstance(value, str):
+            raise ValueError("Enter a timestamp with a time zone")
+        return value
+
+
+class Activity(ActivityFields):
+    contact_id: Name | None = None
+    deal_id: Name | None = None
+
+    @model_validator(mode="after")
+    def one_parent(self):
+        if (self.contact_id is None) == (self.deal_id is None):
+            raise ValueError("Select exactly one contact or deal")
+        return self
+
+
+class ActivityPatch(ActivityFields):
+    type: Literal["note", "call", "email"] = None
+    description: Name = None
+    completed: Annotated[bool, Field(strict=True)] = None

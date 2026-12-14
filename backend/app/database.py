@@ -1,4 +1,4 @@
-﻿from sqlalchemy import create_engine, event, inspect, MetaData, Table, Column, String, Integer, Text, ForeignKey, select
+from sqlalchemy import create_engine, event, inspect, MetaData, Table, Column, String, Integer, Text, ForeignKey, select, Index
 
 metadata = MetaData()
 settings = Table("app_metadata", metadata, Column("key", String, primary_key=True), Column("value", Integer, nullable=False))
@@ -13,6 +13,32 @@ contacts = Table("contacts", metadata,
     Column("created_at", String, nullable=False), Column("updated_at", String, nullable=False))
 
 
+deals = Table("deals", metadata,
+    Column("id", String, primary_key=True), Column("name", String, nullable=False),
+    Column("organization_id", ForeignKey("organizations.id"), nullable=False, index=True),
+    Column("main_contact_id", ForeignKey("contacts.id"), nullable=False, index=True),
+    Column("value_cents", Integer, nullable=False), Column("stage", String, nullable=False),
+    Column("probability", Integer, nullable=False), Column("expected_close_date", String, nullable=False),
+    Column("actual_close_date", String), Column("position", Integer, nullable=False),
+    Column("created_at", String, nullable=False), Column("updated_at", String, nullable=False),
+    Index("ix_deals_stage_position", "stage", "position"))
+stage_events = Table("stage_events", metadata,
+    Column("id", String, primary_key=True),
+    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("from_stage", String, nullable=False), Column("to_stage", String, nullable=False),
+    Column("occurred_at", String, nullable=False))
+
+
+activities = Table("activities", metadata,
+    Column("id", String, primary_key=True),
+    Column("contact_id", ForeignKey("contacts.id"), index=True),
+    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),
+    Column("type", String, nullable=False), Column("description", Text, nullable=False),
+    Column("occurred_at", String, nullable=False), Column("follow_up_date", String),
+    Column("completed_at", String),
+    Column("created_at", String, nullable=False), Column("updated_at", String, nullable=False))
+
+
 def open_database(path):
     engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "autocommit": False})
 
@@ -24,14 +50,14 @@ def open_database(path):
 
     with engine.begin() as conn:
         version = conn.execute(select(settings.c.value).where(settings.c.key == "schema_version")).scalar_one_or_none() if inspect(conn).has_table(settings.name) else None
-        if version is not None and version not in (1, 2):
+        if version is not None and version not in (1, 2, 3, 4):
             raise RuntimeError("Unsupported database schema. Restore a compatible backup or use the matching application version; data was not reset.")
         metadata.create_all(conn)
         if version is None:
-            conn.execute(settings.insert(), [{"key": "schema_version", "value": 2}, {"key": "revision", "value": 0}])
-        elif version == 1:
-            # Version 2 adds the contacts table; existing organization rows stay intact.
-            conn.execute(settings.update().where(settings.c.key == "schema_version").values(value=2))
+            conn.execute(settings.insert(), [{"key": "schema_version", "value": 4}, {"key": "revision", "value": 0}])
+        elif version < 4:
+            # New tables are created above without replacing existing rows.
+            conn.execute(settings.update().where(settings.c.key == "schema_version").values(value=4))
         initialized = conn.execute(select(settings.c.value).where(settings.c.key == "initialized")).scalar_one_or_none()
         if initialized is None:
             from backend.app.seed import seed

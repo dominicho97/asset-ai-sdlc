@@ -1,0 +1,34 @@
+import {test, expect} from './fixtures/services';
+
+test('create, win, restart and delete a deal from the forms', async ({page, services}) => {
+  await page.goto(services.url + '/deals');
+  await page.getByRole('button', {name:'Add deal'}).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name (required)').fill('Browser renewal');
+  await dialog.getByLabel('Organization (required)').selectOption({label:'Northstar Studio'});
+  await dialog.getByLabel('Main contact (required)').selectOption({label:'Alex Morgan'});
+  await dialog.getByLabel('Value (USD)').fill('100.01');
+  await dialog.getByLabel('Expected close date').fill('2026-12-09');
+  await dialog.getByRole('button', {name:'Save deal'}).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByLabel('Search deals').fill('browser renewal');
+  await expect(page.getByRole('row').filter({hasText:'Browser renewal'}).getByText('Late', {exact:true})).toBeVisible();
+  await page.getByRole('link', {name:'Browser renewal'}).click();
+  await page.getByRole('button', {name:'Edit deal'}).click();
+  await dialog.getByLabel('Stage', {exact:true}).selectOption('won');
+  await expect(dialog.getByLabel('Probability (%)')).toBeDisabled();
+  await dialog.getByRole('button', {name:'Save deal'}).click();
+  await expect(page.getByText('New to Won')).toBeVisible();
+  await services.restart();
+  await page.reload();
+  await expect(page.getByText('New to Won')).toBeVisible();
+  await expect(page.getByText('100%', {exact:true})).toBeVisible();
+  await page.getByRole('button', {name:'Delete deal'}).click();
+  await expect(dialog.getByText(/stage history/)).toBeVisible();
+  await dialog.getByRole('button', {name:'Cancel'}).click();
+  await expect(page.getByText('New to Won')).toBeVisible();
+  await page.getByRole('button', {name:'Delete deal'}).click();
+  await dialog.getByRole('button', {name:'Delete', exact:true}).click();
+  await expect(page).toHaveURL(services.url + '/deals');
+  await expect(page.getByRole('link', {name:'Browser renewal'})).toHaveCount(0);
+});

@@ -212,6 +212,7 @@ tempCodeRunnerFile.py
 .ruff_cache/
 
 # Accountable runtime and validation artifacts
+!frontend/src/lib/
 node_modules/
 data/
 *.sqlite3

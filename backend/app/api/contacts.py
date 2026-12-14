@@ -4,7 +4,8 @@ from typing import Literal
 from fastapi import APIRouter, Request, Response, Query
 from sqlalchemy import select, func, or_, delete
 from backend.app.contracts import Contact, ContactPatch
-from backend.app.database import contacts, organizations
+from backend.app.database import contacts, organizations, deals
+from backend.app.services import deals as deal_service, activities
 from backend.app.errors import Problem
 
 router = APIRouter(prefix="/api/contacts")
@@ -56,7 +57,7 @@ def create(body: Contact, request: Request):
 @router.get("/{id}")
 def detail(id: str, request: Request):
     with request.app.state.engine.connect() as conn:
-        return {"item": {**record(conn, id), "deals": []}}
+        return {"item": {**record(conn, id), "deals": deal_service.related(conn, deals.c.main_contact_id, id)}}
 
 
 @router.patch("/{id}")
@@ -73,5 +74,17 @@ def update(id: str, body: ContactPatch, request: Request):
 def remove(id: str, request: Request):
     with request.app.state.engine.begin() as conn:
         record(conn, id)
+        blockers = [{"resource": "deals", **row} for row in deal_service.related(conn, deals.c.main_contact_id, id)]
+        blockers.extend(activities.contact_blockers(conn, id))
+        if blockers:
+            raise Problem(409, "dependencies", f"{len(blockers)} linked records block deletion. Reassign or delete them first.", dependencies=blockers)
         conn.execute(delete(contacts).where(contacts.c.id == id))
     return Response(status_code=204)
+
+
+@router.get("/{id}/timeline")
+def timeline(id: str, request: Request):
+    with request.app.state.engine.connect() as conn:
+        record(conn, id)
+        deals_for_contact = select(deals.c.id).where(deals.c.main_contact_id == id)
+        return {"items": activities.timeline(conn, contact_id=id, deal_ids=deals_for_contact)}

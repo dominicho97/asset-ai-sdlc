@@ -1,4 +1,4 @@
-Implementation is in progress, following `docs/plan.md` in milestone order. No commits have been made.
+The Accountable application implements the five MVP sections in `docs/plan.md`. Windows verification is recorded below. Cross-platform release verification remains open.
 
 ## Setup and daily commands
 
@@ -11,17 +11,34 @@ Prerequisites: Node.js 24 or later, Python 3.12 managed through uv, and Google C
 
 Daily Python execution uses `uv run --offline --no-sync`; installation is separate. The default database is `data/accountable.sqlite3`, resolved from the repository root. `ACCOUNTABLE_DB_PATH` supports an absolute override. Test mode refuses the default demo path. Runtime data and reports are ignored by Git.
 
-## Implementation evidence — Windows, 2026-12-10
+## Implementation and verification
 
-Milestone 1 foundation: root npm workspace and uv lock, React/Vite shell, FastAPI health, owned subprocess lifecycle, disposable per-test ports/database, explicit backend restart fixture, local licensed fonts, and Windows/macOS/Linux CI matrix are implemented. The development board fixture is at `/feasibility`; it is not the production pipeline.
+- Milestones 1–3 delivered the local services, organization and contact flows, database lifecycle, relationship validation and the board feasibility fixture. The Windows Chrome suite passed organization and contact workflows, backend restart, keyboard placement, pointer insertion and horizontal board scrolling.
+- Milestones 4–5 delivered deal CRUD, stage rules and customer promotion, activity CRUD, immutable stage history, timeline projections, follow-up completion and deletion rules. The isolated Windows Chrome deal and activity scenarios passed.
+- Milestone 6 connected the production board to revision-checked moves. The backend verifies insertion, reorder, rollback, stage history and normalized positions. The client previews moves and reconciles stale revisions and uncertain responses with the server.
+- Milestone 7 added the dashboard, backend metrics and a realistic seed of 12 organizations, 30 contacts, 36 deals and 70 human activities. Upgrading a database preserves existing records and its seed marker. A new database or an explicit reset gets the complete sample.
+- Windows operational proof ran `npm.cmd run dev` with an isolated database, created a sentinel organization, stopped both services with Ctrl+C, checked both ports were released, relaunched and found the sentinel. After shutdown, `npm.cmd run seed` restored the fictional dataset. Chrome fixtures use separate ports and temporary databases.
 
-Executed: `uv sync`, `npm.cmd install`, `npm.cmd audit fix` (zero reported vulnerabilities), `uv run --offline --no-sync pytest`, `npm.cmd run build`, `npm.cmd test`, and focused `node node_modules/@playwright/test/cli.js test` runs. Initial Chrome feasibility run passed 2/2 tests at 1280 × 720: cold-cache external-request blocking, backend restart/readiness, keyboard reorder, pointer drop into an empty stage, and horizontal overflow. Later runs expanded the suite and exposed test synchronization issues; subsequent outcomes are recorded below. Same/cross-column first/middle/last permutations still need fuller browser coverage before calling the feasibility gate exhaustive.
+### Windows evidence, 2026-12-14
 
-Milestone 2 organization implementation: persistent SQLAlchemy Core storage, schema-version checks, independent initialization marker, fictional organization seed, transactional reset and shared process lock; organization CRUD/search/stable sort API and branded list/detail/forms; confirmation dialogs, retained input/errors and unsaved-change dismissal. Executed tests: 12/12 pytest and 4/4 Vitest passed; TypeScript and production build passed. Focused Chrome organization CRUD/restart/focus scenario passed (1/1), including cancellation and confirmed deletion without console errors. Browser tests caught and drove fixes for label/error separation, explicit dialog focus trapping/restoration, and delete invalidation ordering. Reports: ignored `playwright-report/` and `test-results/` (screenshots/traces on failure).
+- Node 24.17.0, Python 3.12.11, Chrome 158.0.8127.108. `npm.cmd run build` passed TypeScript and the production build. Vite reports a bundle size warning for the chart-heavy frontend chunk.
+- `npm.cmd test` passed 11 Vitest tests, 48 pytest tests and 20 Playwright scenarios. It verified that the demo database digest did not change. The final focused pipeline run passed 5 scenarios, including pointer drops between cards. The final Vitest rerun passed all 11 tests, including exact cent display up to the accepted per-deal limit.
+- Chrome ran at 1280 × 720, with a second visual pass at 1600 × 1100. Dashboard and board screenshots are in the [Playwright report](../playwright-report/index.html) and `test-results/visual-review-dashboard-and-pipeline-at-*`. The sales-day and record-detail dialog screenshots are report attachments. After visual review, the forms were compacted and the focused visual, deal and accessibility rerun passed all 4 scenarios. The reviewed final captures are under `.cache/final-visual/`. Browser tests fail on unexpected console errors and uncaught page errors.
 
-Milestone 3 implementation: contacts schema upgrade preserves organizations; standalone/linked contact CRUD, status defaults, email-validator installed with `uv add`, combined search/status filters, stable sorting, linked detail navigation, organization deletion blockers with record links, and 30 fictional contacts. `npm.cmd run build` passed. Current clean aggregate run passed 6/6 Vitest and 19/19 pytest; five Chrome scenarios are in progress. Added table interaction and duplicate-submit tests; the table test found a search focus-loss bug, fixed by retaining query data during filter fetches. Browser development found select labels including options, corrected with explicit label associations. Windows temporary-directory removal retries transient busy handles after owned child process shutdown. Focused contact workflow passed during diagnosis; clean rerun remains required.
+| Intent criterion | Windows evidence |
+| --- | --- |
+| 1. Launch and sample data | Daily command starts both services. Navigation and visual scenarios reach the populated dashboard and all five sections. |
+| 2. Record lifecycle, restart and reset | Record, contact, deal and persistence scenarios verify edits, search, deletion, restart and explicit seed reset. Pytest verifies dependency blockers and rollback. |
+| 3. Relationships and filters | Contact workflow verifies combined filters and linked and standalone contacts. Record API tests cover required deal links and numeric sorting. |
+| 4. Pipeline | Production pointer, keyboard and explicit move controls cover insertion, creation in a column, reload, stale revisions and recovery from confirmed rejection and a lost response. The feasibility fixture also exercises first/middle/last insertion and horizontal scrolling. |
+| 5. Activities and follow-ups | Browser activity and sales-day scenarios cover logging, editing, projection, completion and deletion. Backend tests verify fixed parents, order, cascade and immutable transitions. |
+| 6. Figures and customer promotion | Dashboard and sales-day scenarios verify win/reopen updates, completed follow-ups and customer promotion. Backend tests cover all probabilities, exact cent arithmetic and month/date boundaries. |
+| 7. Brand and analytics | Reviewed dashboard and pipeline screenshots against the selected mockup at both desktop sizes. The board scrolls inside its region at 1280 and fits six columns at 1600. |
+| 8. Browser review | Chrome scenarios cover navigation, focus, errors and record workflows. Reviewed the board, dashboard and record-detail dialog captures. |
+| 9. Sales day | The browser sales-day scenario reviewed overdue tasks, updated a contact, logged a call, completed a follow-up, reordered and won a deal, and checked customer status and sales results. |
+| 10. Offline operation | The Chrome offline scenario blocked and recorded all non-localhost requests, restarted owned services and exercised all five views, local fonts, CRUD, follow-ups and board movement. |
 
-Remaining work: complete milestone-2 browser/visual review and milestone-1 operational/permutation evidence, then milestones 3–8 (contacts, deals/stage rules, activities, integrated pipeline, dashboard, complete seed and release evidence). Navigation destinations other than Organizations remain explicitly incomplete. The app is not an MVP release. macOS/Linux CI has been configured but not executed here; Windows results do not establish cross-platform support. Full offline CRUD/sales-day and both required visual viewports are still planned.
+macOS and Linux remain unverified. The Ubuntu WSL environment has no native Node, uv or Chrome available. The configured GitHub Actions matrix covers Windows, macOS and Linux when run.
 
 ## Earlier planning history
 
