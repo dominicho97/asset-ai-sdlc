@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches the spec and change plan**. Check `docs/spec.md` and the current change's `plan.md` when one exists.
 - Flag code that implements behavior `docs/spec.md` does not describe.
+- Check changes against [docs/STANDARDS.md](STANDARDS.md) and flag violations.
 
 ## Important
 

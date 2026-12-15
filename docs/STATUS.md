@@ -22,6 +22,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ### Implementation history
 
+- Linked the development standards from `AGENTS.md` and added a standards check to the review policy.
+
 - Added the Harness Engineering documentation page and linked it from the README. It records the exact WinGet command used to install Gitleaks on Windows and the original documentation refactor prompt.
 
 - The macOS Playwright trace for Validate run `49315305355` showed that the feasibility board did not advance from card A after Arrow Down. The keyboard drag tests now wait for dnd-kit's deferred key listener before moving the card, and the feasibility test checks the exact saved order.

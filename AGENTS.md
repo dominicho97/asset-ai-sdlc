@@ -1,6 +1,6 @@
 # Accountable
 
-SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
+example GTM-pipeline dashboard
 
 ## Where to find things
 
@@ -9,6 +9,7 @@ Read `docs/spec.md` first. It describes the current product and is the baseline 
 Each change has a folder at `docs/changes/<branch name>/` containing its `intent.md` and `plan.md`. Read only the current change's folder. If there is no folder for the current change, start from the product spec.
 
 - `docs/TECH_STACK.md` describes the stack.
+- Follow [docs/STANDARDS.md](docs/STANDARDS.md) when making changes.
 - `docs/STATUS.md` records completed work and verification.
 
 Update `docs/STATUS.md` when you finish a piece of work
