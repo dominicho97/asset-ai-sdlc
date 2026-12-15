@@ -2,7 +2,7 @@
 
 ## Harness Engineering
 
-See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup and the original documentation refactor prompt.
+See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup, the documentation refactor prompt, and the coding standards workflow.
 
 ## Codex development setup
 

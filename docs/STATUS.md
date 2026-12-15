@@ -22,7 +22,7 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ### Implementation history
 
-- Linked the development standards from `AGENTS.md` and added a standards check to the review policy.
+- Linked the development standards from `AGENTS.md`, added a standards check to the review policy, and documented the workflow and prompt in [Harness Engineering](harness-engineering.md#coding-standards).
 
 - Added the Harness Engineering documentation page and linked it from the README. It records the exact WinGet command used to install Gitleaks on Windows and the original documentation refactor prompt.
 
