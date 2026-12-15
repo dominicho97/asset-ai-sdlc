@@ -1,18 +1,18 @@
-# Accountable MVP specification
+# Accountable product specification
 
-## Purpose and authority
+## Problem
 
-This specification turns [intent.md](intent.md) into implementable requirements and a product and technical design. The intent controls scope, [TECH_STACK.md](TECH_STACK.md) controls technology, and the [brand skill](../.agents/skills/brand/SKILL.md) controls appearance and tone. This document describes the planned MVP, not implemented functionality.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
 
-The user is one salesperson at a small business selling to other businesses. Their daily loop is to review follow-ups, record interactions, maintain contacts and deals, move sales forward, and review results. Success means completing a full sales day with fictional data without returning to a spreadsheet.
+## Product and scope
 
-All features in the intent are required. There is no fixed delivery deadline. The app runs on the user's own computer and uses fictional/course data. After initial installation, it must work entirely offline.
+Accountable is a local sales CRM for one salesperson at a small business selling to other businesses. The daily workflow is to review follow-ups, log interactions, maintain contacts and deals, advance sales, and review results. The application is intended for course and demo use with fictional data. It works offline after initial setup.
 
-## Scope
+This specification defines the current product baseline. [TECH_STACK.md](TECH_STACK.md) documents the stack, the [brand guidelines](../.agents/skills/brand/SKILL.md) define appearance and tone, and [STATUS.md](STATUS.md) records setup and verification.
 
-The MVP includes Dashboard, Organizations, Contacts, Deals, and Pipeline; persistent CRUD; searchable and sortable tables; contact status filtering; activities and follow-ups; automatic stage history; dashboard calculations; realistic sample data; and a reset command.
+The five workspace sections are Dashboard, Organizations, Contacts, Deals, and Pipeline. They share persistent records, searchable and sortable tables, contact status filters, activities and follow-ups, and automatic deal stage history. The dashboard summarizes sales and daily work. A new database starts with sample data, which the reset command can restore.
 
-Excluded: sign-in, user accounts, shared data, attribution to multiple users, remote deployment, dark mode, phone layouts, AI, email/calendar/phone integrations, currencies other than USD, reports outside the dashboard, tags, custom fields, editable pipeline stages, and import/export. Future ERP, Supabase and Render work does not enter this release.
+Outside the current scope are sign-in, user accounts, shared data, attribution to multiple users, remote deployment, ERP, dark mode, phone layouts, AI, email/calendar/phone integrations, currencies other than USD, reports outside the dashboard, tags, custom fields, editable pipeline stages, and import/export.
 
 ## Functional requirements
 
@@ -36,7 +36,7 @@ Excluded: sign-in, user accounts, shared data, attribution to multiple users, re
 
 ## Data design and validation
 
-Use SQLite with SQLAlchemy Core tables and foreign keys. All entities have stable generated IDs and created/updated timestamps. Required text is trimmed and cannot be blank. Optional empty fields are stored consistently as null. Validate in the API even when the form already validates.
+SQLite stores records in SQLAlchemy Core tables with foreign keys. Records have stable generated IDs. Organizations, contacts, deals and activities track creation and update timestamps. The API trims required text, rejects blank values, and stores empty optional text as null. Forms and the API validate inputs.
 
 | Record | Fields and rules |
 | --- | --- |
@@ -61,18 +61,17 @@ Dates use ISO calendar dates; event timestamps are stored in UTC and displayed i
 
 Creating a deal uses the selected stage's default unless the user explicitly supplies a probability. A real stage change always resets probability, including changes made through a form. Reordering within the same stage preserves probability and creates no stage event. Saving an unchanged stage creates no event.
 
-Entering Won promotes the current main contact to customer. Reopening or losing that deal does not demote the contact. Promotion, probability reset, history and movement are committed in the same transaction.
+Creating a Won deal, moving a deal to Won, or changing the main contact of a Won deal promotes the current main contact to customer. Reopening, losing, or deleting a deal leaves the previous promotion in place. A later manual status edit is allowed. Promotion, probability reset, history and movement are committed in the same transaction when triggered by a stage change.
 
-### Explicit implementation decisions
-
-These decisions fill gaps in the intent and may be revised without expanding scope:
+### Relationships and lifecycle
 
 - Deals require an organization, as implied by the deal fields. The main contact can be selected independently; do not silently assign or change a contact's organization.
 - Keep expected and actual close dates separately. Entering Won or Lost sets actual close date to today unless a date is supplied. Reopening clears actual close date and retains expected close date. Closed-deal forms allow correcting actual close date.
 - A deal-linked activity or stage event also appears in its current main contact's timeline. Direct contact activities remain contact-only. Each event appears once in dashboard recent activity. Changing a main contact changes where the deal's history is surfaced; the deal remains its source.
 - Organization deletion is blocked by contacts or deals. Contact deletion is blocked by deals or direct activities. Generated timeline projections do not create extra dependencies.
 - Confirming deal deletion removes its activities, follow-ups and stage events in the same transaction. The confirmation states this explicitly. Activity deletion removes its follow-up. Contact status promotions already made are not reversed.
-- New deals append to the selected column. Moving through a detail form appends to the destination column. Only an actual board drop specifies an insertion point.
+- New deals append to the selected column. A stage change from a detail form or a card's stage menu appends to the destination column. Drag-and-drop sets the insertion point, and the up/down controls move a card one position in its column.
+- Follow-ups can be completed from the dashboard or the source timeline. The timeline also allows reopening a completed follow-up. Removing the due date removes the follow-up.
 
 ## Dashboard calculations
 
@@ -89,17 +88,17 @@ All calculations use the same domain rules in the backend. Aggregate money in ce
 | Upcoming follow-up | Incomplete follow-up dated today or later, nearest first. |
 | Recent activity | Human activities by occurred-at time and stage events by event time, newest first, with ID as a stable tie-breaker. |
 
-The monthly charts show the current month and preceding five calendar months, including zero-value months. The line chart shows revenue won; the bar chart shows deals won. The pipeline visual shows current open value by stage, in stage order, as a funnel-style sequence. Label it as the current pipeline; it is not a historical conversion-rate report.
+The monthly charts show the current month and preceding five calendar months, including zero-value months. The line chart shows revenue won and the bar chart shows deals won. The Current pipeline panel shows open value and deal count for each open stage in stage order.
 
 The board header totals only open deals. Every column shows its deal count, face value and expected revenue contribution. Won/Lost columns show their face values and `USD 0` contribution to open expected revenue, with clear labels.
 
-The dashboard displays overdue follow-ups first, followed by upcoming follow-ups, with links to their source and a completion action. Show ten recent events initially with a way to reveal more; do not hide remaining follow-ups behind an arbitrary cutoff. Deleting or changing source data recalculates the current dashboard; immutable historical reporting is outside scope.
+The dashboard displays overdue follow-ups first, followed by upcoming follow-ups. All incomplete follow-ups are available in a scrollable list with links to their source and a completion action. Recent activity starts with ten events and Show more loads another ten at a time. Deleting or changing source data recalculates the dashboard.
 
 ## Interaction and visual design
 
 ### Shell and navigation
 
-Use a desktop workspace with a quiet left navigation rail and a spacious main content area. Target laptop and desktop viewports from 1280 × 720 upward. Keep page-level actions aligned with the page title. Tables scroll within their region when needed; the six-column board scrolls horizontally instead of squeezing cards until unreadable. Direct detail URLs and browser refresh must work.
+The light-mode workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
 
 | Route | Screen |
 | --- | --- |
@@ -109,22 +108,22 @@ Use a desktop workspace with a quiet left navigation rail and a spacious main co
 | `/deals`, `/deals/:id` | Deal table and detail |
 | `/pipeline` | Pipeline board |
 
-Use one consistent create/edit dialog pattern with explicit Save and Cancel actions. On errors, preserve entered values and show errors beside their fields. Unsaved changes require confirmation before dismissal. Confirmation dialogs identify the record and deletion consequences. Detail links remain available from related records and activity items.
+`/feasibility` is a development fixture for board interactions. It uses fictional cards held in memory.
 
-Tables use compact, readable rows, clear active sort indicators and a final actions column. Search is case-insensitive across relevant displayed identity fields: organization name/website/industry; contact name/email/organization; deal name/organization/main contact. Filters combine rather than replace one another. Provide distinct empty-database and no-search-results states, with Add or Clear search actions. Use stable sorting with ID as a tie-breaker.
+Create and edit dialogs have explicit Save and Cancel actions. They preserve entered values and show field errors when a save fails. Unsaved changes require confirmation before dismissal from the dialog. Deletion dialogs identify the record and its deletion consequences. Related records and activity items link to their detail pages.
+
+Tables use compact, readable rows, active sort indicators and a final actions column. Search uses Unicode case folding across organization name, website and industry, contact name, email and organization, and deal name, organization and main contact. Filters combine with search and sorting. Empty tables distinguish between an empty database and no search results, with Add or Clear search actions. Sorting uses ID as a stable tie-breaker.
 
 ### Dashboard composition
 
-Selected visual reference: [combined mockup](mockups/04-selected-direction.html), using mockup 02's dashboard and navigation with mockup 03's pipeline board. The dashboard keeps its right-hand follow-up/activity column; the board uses muted column backgrounds, white deal cards and colored dot stage headers. The mockup is a visual reference; the functional requirements in this specification still apply.
-
-Make the pipeline and sales outcomes the focal point, with follow-ups readily actionable. Use varied panel proportions rather than treating every item as an identical card.
+The dashboard groups the three headline metrics in one panel and stacks the revenue chart, deal count chart and current pipeline below it. The right column contains follow-ups above recent activity. The pipeline board uses muted columns, white deal cards and colored stage dots. Cards show the deal, organization, main contact, amount, close date and probability. The [selected mockup](mockups/04-selected-direction.html) records the visual reference.
 
 ```text
-Navigation | Dashboard                         Add deal
-           | Open pipeline / Expected revenue / Won this month
-           | Revenue won: wide line chart | Deals won: bar chart
-           | Current pipeline: stage-value visual
-           | Follow-ups                   | Recent activity
+Navigation | Dashboard                                   Add deal
+           | Open pipeline / Expected revenue / Won this month | Follow-ups
+           | Revenue won                                       | Recent activity
+           | Deals won                                         |
+           | Current pipeline                                  |
 ```
 
 Detail pages place identity and actions first, then a summary of editable fields and linked records. Contacts and deals place the timeline beside or below the summary, with an obvious Log activity action. Timeline items distinguish user activities from stage changes through labels and icons.
@@ -160,13 +159,13 @@ Loading, saving, empty, not-found and API-unavailable states are designed for ev
 
 React and TypeScript with Vite live in `frontend/`, as an npm workspace. FastAPI on Python 3.12 lives in `backend/`, with `pyproject.toml` and `uv.lock` at the repository root. Use uv for Python commands and dependencies. Follow the Node version guidance in TECH_STACK.md.
 
-The frontend calls a versioned JSON API under `/api`. During development, Vite proxies these requests to FastAPI. Use maintained table, chart, server-state and drag-and-drop libraries rather than custom frameworks; select and lock exact versions during implementation. Domain rules and aggregate calculations belong in backend services shared by CRUD, board moves and dashboard endpoints.
+The frontend calls a JSON API under `/api`. During development, Vite proxies these requests to FastAPI. The UI uses TanStack Table, TanStack Query, Recharts and dnd-kit, with versions locked in the repository. Backend services share domain rules and aggregate calculations across record CRUD, board moves and dashboard endpoints.
 
 ### API outline
 
 | Endpoint family | Behavior |
 | --- | --- |
-| `GET/POST /api/organizations`, `/contacts`, `/deals` | Lists and creation; lists accept search, sort and relevant filters. |
+| `GET/POST /api/organizations`, `/api/contacts`, `/api/deals` | Lists and creation. Lists accept search, sort and relevant filters. |
 | `GET/PATCH/DELETE /api/{resource}/{id}` | Detail, update and deletion for the three CRM record types. |
 | `GET /api/contacts/{id}/timeline`, `/api/deals/{id}/timeline` | Ordered activities and stage events with source links. |
 | `POST /api/activities`, `PATCH/DELETE /api/activities/{id}` | Log, edit, delete and complete follow-ups. |
@@ -177,9 +176,11 @@ The frontend calls a versioned JSON API under `/api`. During development, Vite p
 
 Use 201 for creation, 204 for successful deletion, 404 for missing records, 409 for dependency-blocked deletion or stale board state, and 422 for invalid input. Errors include a readable message and structured field errors or dependency details. All relationship IDs must reference existing records. A move transaction validates the board revision and returns a new revision; a conflict refreshes the board before retrying.
 
+Deal values are nonnegative integer cents up to JavaScript's maximum safe integer. Aggregate amounts that exceed that limit are serialized as decimal strings. Totals and revenue chart tooltips preserve exact cents.
+
 ### Persistence and consistency
 
-Store the application database at a documented repository-local path such as `data/accountable.sqlite3`, excluded from Git. Enable SQLite foreign-key enforcement. Use schema versioning and apply schema setup before serving requests. All database queries use SQLAlchemy Core expressions; no handwritten SQL.
+The application stores data in `data/accountable.sqlite3` by default, outside Git tracking. `ACCOUNTABLE_DB_PATH` supports an absolute override. SQLite enforces foreign keys and applies schema setup before the API serves requests. Queries use SQLAlchemy Core expressions.
 
 Seed only a newly initialized database, not an existing database whose records the user deleted. Store an initialization marker independently of record counts. Stage updates and their side effects are atomic. Normalize positions for affected columns in one transaction so ordering is deterministic. All mutation paths, including detail forms and board moves, call the same stage-change logic.
 
@@ -187,17 +188,18 @@ After a mutation, refresh or update affected detail, list, board, timeline, foll
 
 ### Local operation and sample data
 
-- `npm run dev`: start backend and frontend together with cross-platform process orchestration; print the browser URL and stop both on exit.
-- `npm run seed`: explicitly reset the local application database to the sample dataset. Document that it discards current demo changes.
-- `npm test`: run frontend unit tests, backend unit tests and browser end-to-end tests, failing if any suite fails.
+- `npm run dev` starts the backend and frontend together at `http://127.0.0.1:8000` and `http://127.0.0.1:5173`. It prints the frontend URL and stops both on exit.
+- `npm run seed` replaces the local dataset with the fictional sample data in one transaction. It refuses to run while the app holds the database lock.
+- `npm test` runs the frontend, backend and browser suites, continues after suite failures, and exits nonzero if any suite fails.
+- `npm run build` type-checks and builds the frontend for production.
 
-Document installation prerequisites and first-time dependency installation separately from the one-command daily launch in STATUS.md. Lock dependencies and install all runtime fonts/assets during setup. Runtime must not contact external services.
+Installation prerequisites and setup commands are in [STATUS.md](STATUS.md). First-time dependency installation requires internet access. Daily app operation uses installed dependencies and locally bundled fonts and assets.
 
 Use a repeatable fictional seed dataset with roughly 12 organizations, 30 contacts, 36 deals and 70 activities. Cover several industries, all statuses and stages, standalone contacts, late deals, upcoming and overdue follow-ups, completed follow-ups and realistic stage history. Distribute closed deals over the six chart months. Resolve dates relative to the seed date so a fresh reset remains useful; tests inject a fixed clock. Seed generation obeys the same relationship and stage rules as normal records.
 
 ## Validation and release acceptance
 
-Use Vitest for frontend unit tests, pytest for backend tests and Playwright Test with installed Google Chrome for end-to-end tests in `e2e/`. Browser tests start their own services. All tests use a separate temporary database and never reset or mutate the user's demo database.
+Vitest covers frontend unit tests, pytest covers backend tests, and Playwright Test runs the end-to-end suite in `e2e/` with installed Google Chrome. Browser tests start their own services. Backend and browser tests use temporary databases separate from the demo database.
 
 | Area | Required evidence |
 | --- | --- |
@@ -211,5 +213,3 @@ Use Vitest for frontend unit tests, pytest for backend tests and Playwright Test
 | Offline | After setup, disable external network access, launch the app and complete the daily workflow with local fonts/assets. |
 
 Before release, run all suites and manually use a real browser as a salesperson: review overdue follow-ups, open a contact, log a call, schedule and complete follow-ups, create/edit linked records, advance and reorder deals, win a deal, verify customer status and dashboard changes, exercise deletion, refresh and restart. Check every screen visually and require no browser console errors. Verify launch/reset instructions on Mac, Linux and Windows before claiming cross-platform support. Record outcomes and remaining limitations in STATUS.md.
-
-The MVP is complete only when this evidence satisfies all ten success criteria in intent.md. Passing automated tests alone is insufficient.

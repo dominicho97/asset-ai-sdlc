@@ -1,4 +1,4 @@
-The Accountable application implements the five MVP sections in `docs/plan.md`. Windows verification is recorded below. Cross-platform release verification remains open.
+The [product specification](spec.md) describes the current Accountable application. Windows verification is recorded below. Cross-platform release verification remains open.
 
 ## Setup and daily commands
 
@@ -21,6 +21,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 - Verified the missing-`uv` case with a restricted PATH. On Windows, `npm.cmd run build` passed and `npm.cmd test` passed 11 Vitest tests, 49 pytest tests and 20 Playwright scenarios.
 
 ### Implementation history
+
+- Added the Harness Engineering documentation page and linked it from the README. It records the exact WinGet command used to install Gitleaks on Windows and the original documentation refactor prompt.
 
 - The macOS Playwright trace for Validate run `49315305355` showed that the feasibility board did not advance from card A after Arrow Down. The keyboard drag tests now wait for dnd-kit's deferred key listener before moving the card, and the feasibility test checks the exact saved order.
 
@@ -64,11 +66,11 @@ macOS and Linux remain unverified. The Ubuntu WSL environment has no native Node
 
 - Added the README Build plan stage, documenting intent/spec inputs, the four-section plan and unit/E2E proof, feasibility review and further interrogation prompts. Clarified that application code and planned tests are not implemented yet.
 
-- Interrogated and expanded `docs/plan.md` for a standalone engineering handoff: explicit scope/fields/API contracts, atomic board movement, cache invalidation, network ambiguity, reset safety, startup/test lifecycle, highest-risk milestone, rejected alternatives and concrete acceptance examples. Remaining feasibility checks are identified; no application code or tests were implemented in this documentation step.
+- Interrogated and expanded `docs/changes/mvp/plan.md` for a standalone engineering handoff: explicit scope/fields/API contracts, atomic board movement, cache invalidation, network ambiguity, reset safety, startup/test lifecycle, highest-risk milestone, rejected alternatives and concrete acceptance examples. Remaining feasibility checks are identified; no application code or tests were implemented in this documentation step.
 
-- Reviewed `docs/plan.md` for delivery feasibility and revised sequencing into end-to-end milestones. Added early drag-and-drop/offline feasibility checks, explicit browser restart fixtures, cross-platform validation infrastructure/dependencies and guidance to avoid duplicated test coverage. No application code was written; no delivery date is committed.
+- Reviewed `docs/changes/mvp/plan.md` for delivery feasibility and revised sequencing into end-to-end milestones. Added early drag-and-drop/offline feasibility checks, explicit browser restart fixtures, cross-platform validation infrastructure/dependencies and guidance to avoid duplicated test coverage. No application code was written; no delivery date is committed.
 
-- Created `docs/plan.md` from intent and specification with four sections: files that change, order of work, risks and proof. Proof lists planned pytest, Vitest, API/database integration and Playwright end-to-end coverage plus manual release checks. No application code was written for this planning step.
+- Created `docs/changes/mvp/plan.md` from intent and specification with four sections: files that change, order of work, risks and proof. Proof lists planned pytest, Vitest, API/database integration and Playwright end-to-end coverage plus manual release checks. No application code was written for this planning step.
 
 - Added the Design stage to the README's Anthropic SDLC workflow: intent-to-spec prompt, HTML mockup and Playwright screenshot prompt, links to all options, and the selected dashboard 02 / pipeline 03 combination.
 
@@ -83,7 +85,7 @@ macOS and Linux remain unverified. The Ubuntu WSL environment has no native Node
 
 - Added the intent-refinement interview prompt to `README.md`, including the preference for yes/no questions one at a time.
 
-- Updated `docs/intent.md` after the scope interview: B2B salesperson workflow, all listed features required with no fixed deadline, optional contact organizations, required deal main contacts, blocked deletion of linked organizations/contacts, stage probability defaults with editable Won/Lost values, automatic customer status on a win, offline use after installation, fictional data and a full-sales-day acceptance scenario.
+- Updated `docs/changes/mvp/intent.md` after the scope interview: B2B salesperson workflow, all listed features required with no fixed deadline, optional contact organizations, required deal main contacts, blocked deletion of linked organizations/contacts, stage probability defaults with editable Won/Lost values, automatic customer status on a win, offline use after installation, fictional data and a full-sales-day acceptance scenario.
 
 - Added README notes on `/status` for usage and `/compact` for reducing conversation context in Codex CLI.
 

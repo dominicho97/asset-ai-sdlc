@@ -1,5 +1,9 @@
 # asset-ai-sdlc
 
+## Harness Engineering
+
+See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup and the original documentation refactor prompt.
+
 ## Codex development setup
 
 ### Session commands
@@ -106,23 +110,23 @@ Use $frontend-design and $brand to design the dashboard.
 
 ### Plan stage: refine the project intent
 
-The first step in the plan stage is to clarify the intent through an interview. We asked Codex to read the intent and interview us before updating it. Use this prompt to make `docs/intent.md` more detailed:
+The first step in the plan stage is to clarify the intent through an interview. We asked Codex to read the intent and interview us before updating it. Use this prompt to make `docs/changes/mvp/intent.md` more detailed:
 
 ```text
-Read docs/intent.md and interview me about anything unclear or missing:
+Read docs/changes/mvp/intent.md and interview me about anything unclear or missing:
 scope, users, constraints, and what success looks like.
 Ask yes/no questions one at a time, and ask a follow-up when an answer
-needs more detail. Then update docs/intent.md with my answers.
+needs more detail. Then update docs/changes/mvp/intent.md with my answers.
 ```
 
 This helped us agree on the target user, required MVP features, record relationships, deletion rules, deal probabilities, offline use, and concrete success criteria.
 
 ### Design stage: write the specification and compare mockups
 
-We used the clarified [intent](docs/intent.md) to write [docs/spec.md](docs/spec.md), covering the MVP requirements, screen design, data model, business rules, API, and acceptance checks. The brand skill guided the visual design.
+We used the clarified [intent](docs/changes/mvp/intent.md) to write [docs/spec.md](docs/spec.md), covering the MVP requirements, screen design, data model, business rules, API, and acceptance checks. The brand skill guided the visual design.
 
 ```text
-Read docs/intent.md and write docs/spec.md with the requirements
+Read docs/changes/mvp/intent.md and write docs/spec.md with the requirements
 and the design for the MVP. Use the brand skill.
 ```
 
@@ -142,10 +146,10 @@ We chose mockup 2's dashboard and navigation with mockup 3's pipeline board. The
 
 ### Build stage
 
-Before implementing the application, we used [docs/intent.md](docs/intent.md) and [docs/spec.md](docs/spec.md) to create [docs/plan.md](docs/plan.md) with four sections: files that change, order of work, risks, and proof. Proof lists the planned unit and end-to-end (E2E) tests.
+Before implementing the application, we used [docs/changes/mvp/intent.md](docs/changes/mvp/intent.md) and [docs/spec.md](docs/spec.md) to create [docs/changes/mvp/plan.md](docs/changes/mvp/plan.md) with four sections: files that change, order of work, risks, and proof. Proof lists the planned unit and end-to-end (E2E) tests.
 
 ```text
-Read docs/intent.md and docs/spec.md and write docs/plan.md with four
+Read docs/changes/mvp/intent.md and docs/spec.md and write docs/changes/mvp/plan.md with four
 sections: files that change, order of work, risks and proof.
 Proof lists the unit and end-to-end tests. Don't write any code yet.
 ```
@@ -153,7 +157,7 @@ Proof lists the unit and end-to-end tests. Don't write any code yet.
 We then reviewed delivery feasibility and challenged the plan to expose missing decisions, failure modes, and alternatives:
 
 ```text
-Review docs/plan.md to be sure delivery is realistic.
+Review docs/changes/mvp/plan.md to be sure delivery is realistic.
 ```
 
 ```text
@@ -163,7 +167,7 @@ Iterate until an engineer who has never seen the conversation could
 implement the change from the plan alone.
 ```
 
-This refined the work into end-to-end milestones and added explicit API contracts, business rules, transaction and recovery behavior, rejected alternatives, and concrete acceptance examples. At the end of this stage, `docs/plan.md` is the implementation handoff; application code and the planned tests have not been implemented yet.
+This refined the work into end-to-end milestones and added explicit API contracts, business rules, transaction and recovery behavior, rejected alternatives, and concrete acceptance examples. At the end of this stage, `docs/changes/mvp/plan.md` is the implementation handoff; application code and the planned tests have not been implemented yet.
 
 ### Testing stage
 
@@ -190,7 +194,9 @@ We captured the mockup and the app before and after the changes at 1280 × 720 a
 
 ### Deploy and maintain stage
 
-We use the [review policy](docs/REVIEW.md) to review a working branch against `main` before merging. It calls for separate passes for bugs, security, and conformance with `docs/spec.md` and `docs/plan.md`. Important findings block the merge. The policy allows up to five optional nits.
+For future work, read [the current product spec](docs/spec.md) first. Each branch keeps its own intent and plan under `docs/changes/<branch name>/`. The [MVP intent](docs/changes/mvp/intent.md) and [MVP plan](docs/changes/mvp/plan.md) are historical records.
+
+We use the [review policy](docs/REVIEW.md) to review a working branch against `main` before merging. It calls for separate passes for bugs, security, and conformance with the current product spec and the current change's plan. Important findings block the merge. The policy allows up to five optional nits.
 
 ```text
 Review the current branch against main using docs/REVIEW.md.

@@ -2,7 +2,7 @@
 
 ## Files that change
 
-This is a plan only. Application files below are proposed additions unless marked as existing. Scope comes from [intent.md](intent.md), behavior from [spec.md](spec.md), and technology from [TECH_STACK.md](TECH_STACK.md). The selected visual reference is [dashboard 02 with pipeline 03](mockups/04-selected-direction.html). The brand skill takes priority over general design guidance.
+This is the historical MVP plan. Application files below were proposed additions unless marked as existing. The original scope is recorded in [intent.md](intent.md). The current product baseline is in [spec.md](../../spec.md), and the stack is in [TECH_STACK.md](../../TECH_STACK.md). The selected visual reference is [dashboard 02 with pipeline 03](../../mockups/04-selected-direction.html).
 
 | Files | Purpose |
 | --- | --- |

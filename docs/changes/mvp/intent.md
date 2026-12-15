@@ -57,7 +57,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Constraints
 
-- The technology in `docs/TECH_STACK.md`.
+- The technology in [TECH_STACK.md](../../TECH_STACK.md).
 - It runs locally with one documented command that works on Mac, Linux and Windows. After initial installation, every feature works offline, including fonts and other UI assets.
 - Every feature described in this intent is required for the MVP. There is no fixed delivery deadline.
 - The MVP is for course/demo use with sample or fictional data; storing real customer data is outside this release's intended use.
