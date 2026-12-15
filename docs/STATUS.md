@@ -22,6 +22,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ### Implementation history
 
+- The macOS Playwright trace for Validate run `49315305355` showed that the feasibility board did not advance from card A after Arrow Down. The keyboard drag tests now wait for dnd-kit's deferred key listener before moving the card, and the feasibility test checks the exact saved order.
+
 - The GitHub Actions Validate workflow now uses Google Chrome from the hosted runner images. In run `49311338961`, Ubuntu failed while reinstalling Chrome and the matrix cancelled the other jobs. Each platform can now finish independently.
 
 - Documented the branch review, direct review of `main`, and follow-up fix prompts in the README's Depploy and maintain stage.

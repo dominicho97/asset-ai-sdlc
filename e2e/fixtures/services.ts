@@ -1,4 +1,4 @@
-import {test as base,expect} from '@playwright/test';
+import {test as base,expect,type Locator} from '@playwright/test';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -24,4 +24,12 @@ export const test=base.extend<{services:{url:string,restart:()=>Promise<void>,re
   finally{await stop(web);await stop(api);await rm(directory,{recursive:true,force:true,maxRetries:20,retryDelay:100});}
 }});
 test.beforeEach(async({page,services})=>{page.on('pageerror',error=>{throw error;});page.on('console',message=>{if(message.type()==='error'&&!services.expectedErrors.some(error=>message.location().url.endsWith(error.path)&&message.text().includes(`status of ${error.status}`)))throw new Error(message.text());});});
+
+export async function pickUpWithKeyboard(handle: Locator) {
+  await handle.press('Space');
+  await expect(handle).toHaveAttribute('aria-pressed','true');
+  // dnd-kit registers its document keydown listener in a zero-delay timer.
+  await handle.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
+}
+
 export {expect};

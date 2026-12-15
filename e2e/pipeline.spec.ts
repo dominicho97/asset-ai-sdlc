@@ -1,4 +1,4 @@
-import {test, expect} from './fixtures/services';
+import {test, expect, pickUpWithKeyboard} from './fixtures/services';
 
 test('move via controls, preserve the order after restart and recover a stale board', async ({page,services})=>{
   await page.goto(services.url+'/pipeline');
@@ -119,9 +119,7 @@ test('keyboard reorder persists on the production board',async({page,services})=
   const first=page.getByRole('button',{name:'Move Process review',exact:true});
   const next=await page.getByRole('region',{name:'New',exact:true}).getByRole('article').nth(1).getByRole('link').innerText();
   await page.evaluate(()=>document.fonts.ready);
-  await first.focus();
-  await page.keyboard.press('Space');
-  await expect(first).toHaveAttribute('aria-pressed','true');
+  await pickUpWithKeyboard(first);
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('[aria-live="assertive"]')).toContainText(next);
   const saved=page.waitForResponse(response=>response.url().endsWith('/move') && response.ok(),{timeout:10000});

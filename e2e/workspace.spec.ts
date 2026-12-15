@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures/services';
+import {test,expect,pickUpWithKeyboard} from './fixtures/services';
 test('local smoke, cold-cache assets and owned backend restart',async({page,services})=>{
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
   await page.goto(services.url);
@@ -11,8 +11,11 @@ test('board scrolls and accepts pointer and keyboard placement',async({page,serv
   await page.goto(`${services.url}/feasibility`);
   await page.evaluate(()=>document.fonts.ready);
   const a=page.getByRole('button',{name:'Move A',exact:true});
-  await a.focus();await page.keyboard.press('Space');await expect(a).toHaveAttribute('aria-pressed','true');await page.keyboard.press('ArrowDown');await expect(page.locator('[aria-live="assertive"]')).toContainText('B');await page.keyboard.press('Space');
-  await expect(page.getByLabel('Saved order')).not.toContainText('"New":["A","B","C"]');
+  await pickUpWithKeyboard(a);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[aria-live="assertive"]')).toContainText('B');
+  await page.keyboard.press('Space');
+  await expect(page.getByLabel('Saved order')).toContainText('"New":["B","A","C"]');
   const box=await a.boundingBox();const target=await page.locator('[data-column="Proposal"]').boundingBox();
   if(!box||!target)throw new Error('Missing drag geometry');
   await page.mouse.move(box.x+30,box.y+10);await page.mouse.down();await page.mouse.move(target.x+100,target.y+120,{steps:20});await page.mouse.up();
