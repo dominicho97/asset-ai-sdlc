@@ -120,3 +120,7 @@ Verified the updated workflow commands locally on Windows. The full suite passed
 The feasibility tests now position the dragged card using the original grab offset, wait for the intended target announcement before dropping, and check horizontal scrolling by bringing the last column into view.
 
 On Windows, the revised workspace drag scenarios passed in isolation and the full `npm.cmd test` run exited 0 with all 103 tests passing. The original hosted macOS failure trace and a fresh hosted run were unavailable for this verification.
+
+The macOS repeat log showed three pointer drags failing before activation on cards B or C, plus a failed pointer drop onto Proposal in the mixed keyboard and pointer test. The shared workspace drag helper now checks the pickup point against the handle and waits a browser frame between the press and the activation movement. The previous drop-target checks still run after activation.
+
+After the pickup changes, `npm.cmd test` again exited 0 on Windows with all 103 tests passing. The hosted macOS result for these changes has not been verified.

@@ -25,9 +25,16 @@ async function dragCard(page: Page, id: string, target: Locator, targetId: strin
     // dnd-kit compares card centers. Keep the grab offset when moving to the target.
     const destX = targetBox.x + targetBox.width / 2 + x - (cardBox.x + cardBox.width / 2);
     const destY = targetBox.y + targetBox.height * heightFraction + y - (cardBox.y + cardBox.height / 2);
+    await expect.poll(
+      () => handle.evaluate((element, point) =>
+        element.contains(document.elementFromPoint(point.x, point.y)), { x, y }),
+      { message: `The pickup point hits the Move ${id} handle` },
+    ).toBe(true);
     await page.mouse.move(x, y);
     await page.mouse.down();
     try {
+      // Let Chrome process the press before sending the movement that activates the sensor.
+      await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
       await page.mouse.move(x + 24, y, { steps: 4 });
       await expect(handle, 'The pointer sensor picked up the card').toHaveAttribute('aria-pressed', 'true');
       await page.mouse.move(destX, destY, { steps: 12 });
