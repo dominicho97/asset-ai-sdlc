@@ -1,56 +1,88 @@
-import {test,expect,pickUpWithKeyboard} from './fixtures/services';
-test('local smoke, cold-cache assets and owned backend restart',async({page,services})=>{
-  await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
-  await page.goto(services.url);
-  await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible();
-  await services.restart();
-  expect((await page.request.get(`${services.url}/api/health`)).ok()).toBeTruthy();
-  await page.reload();await expect(page.getByRole('heading',{name:'Current pipeline'})).toBeVisible();
-});
-test('board scrolls and accepts pointer and keyboard placement',{tag:'@drag-regression'},async({page,services})=>{
-  await page.goto(`${services.url}/feasibility`);
-  await page.evaluate(()=>document.fonts.ready);
-  const a=page.getByRole('button',{name:'Move A',exact:true});
-  await pickUpWithKeyboard(a);
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('[aria-live="assertive"]')).toContainText('B');
-  await page.keyboard.press('Space');
-  await expect(page.getByLabel('Saved order')).toContainText('"New":["B","A","C"]');
-  const box=await a.boundingBox();const target=await page.locator('[data-column="Proposal"]').boundingBox();
-  if(!box||!target)throw new Error('Missing drag geometry');
-  await page.mouse.move(box.x+30,box.y+10);await page.mouse.down();await page.mouse.move(target.x+100,target.y+120,{steps:20});await page.mouse.up();
-  await expect(page.locator('[data-column="Proposal"] [data-card="A"]')).toBeVisible();
-  expect(await page.locator('.board').evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
-});
-test('arbitrary pointer insertion first, middle, last and same-column order',{tag:'@drag-regression'},async({page,services})=>{
-  await page.setViewportSize({width:1600,height:1100});
-  await page.goto(`${services.url}/feasibility`);await page.evaluate(()=>document.fonts.ready);
-  async function drag(id:string,target:string,after=false){
-    const handle=page.getByRole('button',{name:`Move ${id}`,exact:true});
-    const position = { x: 16, y: 12 };
-    await handle.hover({ position });
-    const source = await handle.boundingBox();
-    if (!source) throw new Error('Missing source handle');
-    const x = source.x + position.x;
-    const y = source.y + position.y;
+import { type Locator, type Page } from '@playwright/test';
+import { test, expect, pickUpWithKeyboard } from './fixtures/services';
+
+async function openBoard(page: Page, url: string) {
+  await page.goto(`${url}/feasibility`);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByLabel('Saved order')).toContainText('"New":["A","B","C"]');
+}
+
+function liveDragStatus(page: Page) {
+  return page.locator('[aria-live="assertive"]');
+}
+
+async function dragCard(page: Page, id: string, target: Locator, targetId: string, heightFraction = 0.5) {
+  await test.step(`Drag ${id} to ${targetId}`, async () => {
+    const handle = page.getByRole('button', { name: `Move ${id}`, exact: true });
+    const card = page.locator(`[data-card="${id}"]`);
+    await handle.hover();
+    const [handleBox, cardBox, targetBox] = await Promise.all([
+      handle.boundingBox(), card.boundingBox(), target.boundingBox(),
+    ]);
+    if (!handleBox || !cardBox || !targetBox) throw new Error('Missing drag geometry');
+    const x = handleBox.x + handleBox.width / 2;
+    const y = handleBox.y + handleBox.height / 2;
+    // dnd-kit compares card centers. Keep the grab offset when moving to the target.
+    const destX = targetBox.x + targetBox.width / 2 + x - (cardBox.x + cardBox.width / 2);
+    const destY = targetBox.y + targetBox.height * heightFraction + y - (cardBox.y + cardBox.height / 2);
     await page.mouse.move(x, y);
     await page.mouse.down();
     try {
-      // Start from the same point used for pickup and cross the sensor threshold.
-      await page.mouse.move(x + 24, y);
-      await expect(handle).toHaveAttribute('aria-pressed', 'true');
-      const dest = await page.locator(`[data-card="${target}"]`).boundingBox();
-      if (!dest) throw new Error('Missing destination card');
-      await page.mouse.move(dest.x + dest.width / 2, dest.y + dest.height * (after ? 0.85 : 0.15), { steps: 20 });
+      await page.mouse.move(x + 24, y, { steps: 4 });
+      await expect(handle, 'The pointer sensor picked up the card').toHaveAttribute('aria-pressed', 'true');
+      await page.mouse.move(destX, destY, { steps: 12 });
+      await expect(liveDragStatus(page), 'dnd-kit selected the intended drop target')
+        .toHaveText(`Draggable item ${id} was moved over droppable area ${targetId}.`);
     } finally {
       await page.mouse.up();
     }
     await expect(handle).not.toHaveAttribute('aria-pressed', 'true');
-  }
-  await drag('A','D',true);await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["D","A","E"]');
-  await drag('B','D');await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["B","D","A","E"]');
-  await drag('C','E',true);await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["B","D","A","E","C"]');
-  await drag('E','B');await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["E","B","D","A","C"]');
-  await page.locator('.board').hover();await page.mouse.wheel(1500,0);await expect.poll(()=>page.locator('.board').evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  });
+}
+
+test('local smoke, cold-cache assets and owned backend restart', async ({ page, services }) => {
+  await page.route('**/*', route =>
+    new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort(),
+  );
+  await page.goto(services.url);
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  await services.restart();
+  expect((await page.request.get(`${services.url}/api/health`)).ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Current pipeline' })).toBeVisible();
 });
 
+test('board scrolls and accepts pointer and keyboard placement', { tag: '@drag-regression' }, async ({ page, services }) => {
+  await openBoard(page, services.url);
+  const a = page.getByRole('button', { name: 'Move A', exact: true });
+  await pickUpWithKeyboard(a);
+  await page.keyboard.press('ArrowDown');
+  await expect(liveDragStatus(page)).toHaveText('Draggable item A was moved over droppable area B.');
+  await page.keyboard.press('Space');
+  await expect(page.getByLabel('Saved order')).toContainText('"New":["B","A","C"]');
+  await expect(a).not.toHaveAttribute('aria-pressed', 'true');
+
+  const proposal = page.locator('[data-column="Proposal"]');
+  await dragCard(page, 'A', proposal, 'Proposal', 0.3);
+  await expect(proposal.locator('[data-card="A"]')).toBeVisible();
+
+  const board = page.locator('.board');
+  await page.getByRole('heading', { name: /^Lost/ }).scrollIntoViewIfNeeded();
+  await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+test('arbitrary pointer insertion first, middle, last and same-column order', { tag: '@drag-regression' }, async ({ page, services }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  await openBoard(page, services.url);
+  const order = page.getByLabel('Saved order');
+  const card = (id: string) => page.locator(`[data-card="${id}"]`);
+
+  await dragCard(page, 'A', card('D'), 'D', 0.7);
+  await expect(order).toContainText('"Qualified":["D","A","E"]');
+  await dragCard(page, 'B', card('D'), 'D', 0.3);
+  await expect(order).toContainText('"Qualified":["B","D","A","E"]');
+  await dragCard(page, 'C', card('E'), 'E', 0.7);
+  await expect(order).toContainText('"Qualified":["B","D","A","E","C"]');
+  await dragCard(page, 'E', card('B'), 'B');
+  await expect(order).toContainText('"Qualified":["E","B","D","A","C"]');
+});

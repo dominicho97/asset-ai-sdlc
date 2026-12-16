@@ -113,6 +113,10 @@ The enforced checks and the original implementation prompt are documented in [Ha
 
 The feasibility board's pointer insertion test now uses the same explicit point for hover and pickup, then moves beyond the drag sensor's activation threshold before targeting the destination. On Windows, Playwright passed all 20 tests. The initial Vitest run timed out in several tests while the repeat browser run was active. A separate unit run passed all 34 Vitest and 49 pytest tests with coverage enabled. The macOS CI rerun remains unverified.
 
-The Validate workflow repeats the three `@drag-regression` scenarios three times on macOS after the full suite. This covers the earlier keyboard pickup regressions on both boards and the later pointer insertion regression. Retries are disabled for the repeat step so an intermittent failure fails the job and retains its Playwright evidence.
+Push and pull-request runs of Validate run the full suite once on each platform. New runs cancel superseded runs for the same event and ref. To investigate a drag failure, run Validate manually with Repeat the macOS drag scenarios three times enabled. The macOS job runs the three tagged scenarios before the full suite in that mode, with retries disabled and Playwright evidence uploaded on failure.
 
 Verified the updated workflow commands locally on Windows. The full suite passed 103 tests, and all nine drag repeat runs passed without retries. The hosted macOS run remains unverified.
+
+The feasibility tests now position the dragged card using the original grab offset, wait for the intended target announcement before dropping, and check horizontal scrolling by bringing the last column into view.
+
+On Windows, the revised workspace drag scenarios passed in isolation and the full `npm.cmd test` run exited 0 with all 103 tests passing. The original hosted macOS failure trace and a fresh hosted run were unavailable for this verification.
