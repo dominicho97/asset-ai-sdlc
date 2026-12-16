@@ -126,3 +126,7 @@ The macOS repeat log showed three pointer drags failing before activation on car
 After the pickup changes, `npm.cmd test` again exited 0 on Windows with all 103 tests passing. The hosted macOS result for these changes has not been verified.
 
 The Validate matrix now uses the standard `macos-26-intel` runner after GitHub failed to allocate a hosted arm64 runner. The macOS job still runs the full Chrome suite and supports the manual drag repeat step. Hosted Intel execution remains unverified.
+
+The hosted Intel macOS job reached Vitest, where the Organizations list interaction test exceeded its five-second timeout. Vitest now caps file workers at two when CI is enabled to limit competition between jsdom environments and coverage collection.
+
+On Windows with CI enabled, both `npm.cmd test` and `npm.cmd run check:quick` exited 0. The full suite passed all 103 tests, including the Organizations list interaction. Verification on a hosted Intel Mac remains open.

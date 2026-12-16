@@ -8,6 +8,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Keep jsdom and coverage workers from exhausting hosted runners during startup.
+    maxWorkers: process.env.CI ? 2 : undefined,
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.*", "src/test/**"],
