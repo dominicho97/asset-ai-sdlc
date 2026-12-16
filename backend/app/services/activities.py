@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import or_, select
@@ -8,16 +8,24 @@ from backend.app.database import activities, contacts, deals
 from backend.app.errors import Problem
 from backend.app.services import deals as deal_service
 
-projection = select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name")).select_from(
-    activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-    .outerjoin(deals, activities.c.deal_id == deals.c.id)
+projection = select(
+    activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name")
+).select_from(
+    activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+        deals, activities.c.deal_id == deals.c.id
+    )
 )
 
 
 def event(row):
     source = (
         {"resource": "deals", "id": row["deal_id"], "name": row["deal_name"]}
-        if row["deal_id"] else {"resource": "contacts", "id": row["contact_id"], "name": row["contact_name"]}
+        if row["deal_id"]
+        else {
+            "resource": "contacts",
+            "id": row["contact_id"],
+            "name": row["contact_name"],
+        }
     )
     return {**row, "kind": "activity", "source": source}
 
@@ -38,7 +46,9 @@ def save(conn, body, current=None):
     now = clock.now()
     occurred = changes.get("occurred_at")
     if occurred is not None:
-        changes["occurred_at"] = occurred.astimezone(timezone.utc).isoformat(timespec="microseconds")
+        changes["occurred_at"] = occurred.astimezone(UTC).isoformat(
+            timespec="microseconds"
+        )
     due = changes.get("follow_up_date")
     if due is not None:
         changes["follow_up_date"] = due.isoformat()
@@ -47,7 +57,10 @@ def save(conn, body, current=None):
     if current is None:
         for field, table in (("contact_id", contacts), ("deal_id", deals)):
             parent = changes.get(field)
-            if parent and conn.scalar(select(table.c.id).where(table.c.id == parent)) is None:
+            if (
+                parent
+                and conn.scalar(select(table.c.id).where(table.c.id == parent)) is None
+            ):
                 raise validate(field, "Select an existing record")
         id = str(uuid4())
         changes.setdefault("occurred_at", now)
@@ -68,13 +81,27 @@ def save(conn, body, current=None):
 
 def contact_blockers(conn, id):
     return [
-        {"resource": "contacts", "id": id, "name": row.description, "anchor": "timeline", "record_id": row.id}
-        for row in conn.execute(select(activities.c.id, activities.c.description).where(activities.c.contact_id == id))
+        {
+            "resource": "contacts",
+            "id": id,
+            "name": row.description,
+            "anchor": "timeline",
+            "record_id": row.id,
+        }
+        for row in conn.execute(
+            select(activities.c.id, activities.c.description).where(
+                activities.c.contact_id == id
+            )
+        )
     ]
 
 
 def newest(events):
-    return sorted(events, key=lambda row: (datetime.fromisoformat(row["occurred_at"]), row["id"]), reverse=True)
+    return sorted(
+        events,
+        key=lambda row: (datetime.fromisoformat(row["occurred_at"]), row["id"]),
+        reverse=True,
+    )
 
 
 def timeline(conn, *, deal_ids, contact_id=None):
@@ -82,4 +109,6 @@ def timeline(conn, *, deal_ids, contact_id=None):
     if contact_id:
         condition = or_(condition, activities.c.contact_id == contact_id)
     rows = conn.execute(projection.where(condition)).mappings()
-    return newest([*(event(row) for row in rows), *deal_service.history(conn, deal_ids)])
+    return newest(
+        [*(event(row) for row in rows), *deal_service.history(conn, deal_ids)]
+    )

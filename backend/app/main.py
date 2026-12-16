@@ -1,19 +1,19 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from filelock import FileLock, Timeout
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from filelock import FileLock, Timeout
+
+from backend.app.api.activities import router as activities_router
+from backend.app.api.contacts import router as contacts_router
+from backend.app.api.dashboard import router as dashboard_router
+from backend.app.api.deals import router as deals_router
+from backend.app.api.organizations import router
+from backend.app.api.pipeline import router as pipeline_router
+from backend.app.config import database_path
 from backend.app.database import open_database
 from backend.app.errors import Problem
-from backend.app.api.organizations import router
-from backend.app.api.contacts import router as contacts_router
-from backend.app.api.deals import router as deals_router
-from backend.app.api.activities import router as activities_router
-from backend.app.api.pipeline import router as pipeline_router
-from backend.app.api.dashboard import router as dashboard_router
-
-from backend.app.config import database_path
 
 
 @asynccontextmanager
@@ -24,7 +24,9 @@ async def lifespan(app):
     try:
         lock.acquire()
     except Timeout as exc:
-        raise RuntimeError("Database is in use. Stop the owning app before restarting or resetting.") from exc
+        raise RuntimeError(
+            "Database is in use. Stop the owning app before restarting or resetting."
+        ) from exc
     try:
         app.state.engine = open_database(path)
         yield
@@ -51,12 +53,22 @@ async def problem_handler(request, exc):
 @app.exception_handler(RequestValidationError)
 async def validation_handler(request, exc):
     fields = {str(error["loc"][-1]): error["msg"] for error in exc.errors()}
-    return JSONResponse(Problem(422, "validation", "Check the highlighted fields", fields).body, status_code=422)
+    return JSONResponse(
+        Problem(422, "validation", "Check the highlighted fields", fields).body,
+        status_code=422,
+    )
 
 
 @app.exception_handler(Exception)
 async def unexpected_handler(request, exc):
-    return JSONResponse(Problem(500, "unavailable", "The request could not be completed. Refresh to check the saved state before retrying.").body, status_code=500)
+    return JSONResponse(
+        Problem(
+            500,
+            "unavailable",
+            "The request could not be completed. Refresh to check the saved state before retrying.",
+        ).body,
+        status_code=500,
+    )
 
 
 @app.get("/api/health")

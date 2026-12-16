@@ -17,3 +17,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Tests
 
 Run `npm test` from the repository root before handing off changes. It must run the full Vitest, pytest, and Playwright suites, continue through every suite after a failure, and exit nonzero if any suite fails. On Windows PowerShell, use `npm.cmd test` if script execution blocks `npm`.
+
+Run `npm run check` from the repository root before handing off changes. It runs formatting checks, lint, type checks, Gitleaks and the complete test suite with unit coverage gates. Use `npm run check:quick` to skip Playwright during iteration and `npm run format` to apply formatting.

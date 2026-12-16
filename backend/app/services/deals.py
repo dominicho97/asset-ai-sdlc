@@ -6,15 +6,32 @@ from backend.app import clock
 from backend.app.database import contacts, deals, organizations, settings, stage_events
 from backend.app.errors import Problem
 
-DEFAULTS = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+DEFAULTS = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 CLOSED = ("won", "lost")
 projection = select(
-    deals, organizations.c.name.label("organization_name"), contacts.c.name.label("main_contact_name"),
-).select_from(deals.join(organizations, deals.c.organization_id == organizations.c.id).join(contacts, deals.c.main_contact_id == contacts.c.id))
+    deals,
+    organizations.c.name.label("organization_name"),
+    contacts.c.name.label("main_contact_name"),
+).select_from(
+    deals.join(organizations, deals.c.organization_id == organizations.c.id).join(
+        contacts, deals.c.main_contact_id == contacts.c.id
+    )
+)
 
 
 def summarize(row):
-    return {**row, "late": row["stage"] not in CLOSED and row["expected_close_date"] < clock.today().isoformat()}
+    return {
+        **row,
+        "late": row["stage"] not in CLOSED
+        and row["expected_close_date"] < clock.today().isoformat(),
+    }
 
 
 def get(conn, id):
@@ -25,9 +42,14 @@ def get(conn, id):
 
 
 def related(conn, column, id):
-    return [dict(row) for row in conn.execute(
-        select(deals.c.id, deals.c.name).where(column == id).order_by(func.lower(deals.c.name), deals.c.id)
-    ).mappings()]
+    return [
+        dict(row)
+        for row in conn.execute(
+            select(deals.c.id, deals.c.name)
+            .where(column == id)
+            .order_by(func.lower(deals.c.name), deals.c.id)
+        ).mappings()
+    ]
 
 
 def increment_revision(conn, expected=None):
@@ -35,7 +57,11 @@ def increment_revision(conn, expected=None):
     if expected is not None:
         query = query.where(settings.c.value == expected)
     if not conn.execute(query.values(value=settings.c.value + 1)).rowcount:
-        raise Problem(409, "stale_board", "The board changed. Review the current order before trying again.")
+        raise Problem(
+            409,
+            "stale_board",
+            "The board changed. Review the current order before trying again.",
+        )
 
 
 def ordered_ids(conn, stage, *, exclude=None):
@@ -53,8 +79,15 @@ def set_order(conn, ids):
 def save(conn, changes, current=None, position=None, *, timestamp=None):
     changes = dict(changes)
     fields = {}
-    for field, table in (("organization_id", organizations), ("main_contact_id", contacts)):
-        if field in changes and conn.scalar(select(table.c.id).where(table.c.id == changes[field])) is None:
+    for field, table in (
+        ("organization_id", organizations),
+        ("main_contact_id", contacts),
+    ):
+        if (
+            field in changes
+            and conn.scalar(select(table.c.id).where(table.c.id == changes[field]))
+            is None
+        ):
             fields[field] = "Select an existing record"
     if fields:
         raise Problem(422, "validation", "Check the highlighted fields", fields)
@@ -71,9 +104,16 @@ def save(conn, changes, current=None, position=None, *, timestamp=None):
     if stage not in CLOSED:
         changes["actual_close_date"] = None
     elif transition or not current:
-        changes["actual_close_date"] = changes.get("actual_close_date") or clock.today().isoformat()
+        changes["actual_close_date"] = (
+            changes.get("actual_close_date") or clock.today().isoformat()
+        )
     elif "actual_close_date" in changes and changes["actual_close_date"] is None:
-        raise Problem(422, "validation", "Check the highlighted fields", {"actual_close_date": "Enter a close date"})
+        raise Problem(
+            422,
+            "validation",
+            "Check the highlighted fields",
+            {"actual_close_date": "Enter a close date"},
+        )
 
     if position is not None:
         changes["position"] = position
@@ -86,9 +126,15 @@ def save(conn, changes, current=None, position=None, *, timestamp=None):
         conn.execute(deals.insert().values(id=id, created_at=now, **changes))
 
     if transition:
-        conn.execute(stage_events.insert().values(
-            id=str(uuid4()), deal_id=id, from_stage=before, to_stage=stage, occurred_at=now,
-        ))
+        conn.execute(
+            stage_events.insert().values(
+                id=str(uuid4()),
+                deal_id=id,
+                from_stage=before,
+                to_stage=stage,
+                occurred_at=now,
+            )
+        )
         if position is None:
             set_order(conn, ordered_ids(conn, before))
 
@@ -96,15 +142,33 @@ def save(conn, changes, current=None, position=None, *, timestamp=None):
         old_contact = current["main_contact_id"] if current else None
         contact = changes.get("main_contact_id", old_contact)
         if before != "won" or contact != old_contact:
-            conn.execute(contacts.update().where(contacts.c.id == contact).values(status="customer", updated_at=now))
+            conn.execute(
+                contacts.update()
+                .where(contacts.c.id == contact)
+                .values(status="customer", updated_at=now)
+            )
     return get(conn, id)
 
 
 def history(conn, ids):
-    rows = conn.execute(select(stage_events, deals.c.name.label("source_name")).join(deals).where(
-        stage_events.c.deal_id.in_(ids)
-    )).mappings()
-    return sorted((
-        {**row, "kind": "stage", "source": {"resource": "deals", "id": row["deal_id"], "name": row["source_name"]}}
-        for row in rows
-    ), key=lambda row: (row["occurred_at"], row["id"]), reverse=True)
+    rows = conn.execute(
+        select(stage_events, deals.c.name.label("source_name"))
+        .join(deals)
+        .where(stage_events.c.deal_id.in_(ids))
+    ).mappings()
+    return sorted(
+        (
+            {
+                **row,
+                "kind": "stage",
+                "source": {
+                    "resource": "deals",
+                    "id": row["deal_id"],
+                    "name": row["source_name"],
+                },
+            }
+            for row in rows
+        ),
+        key=lambda row: (row["occurred_at"], row["id"]),
+        reverse=True,
+    )

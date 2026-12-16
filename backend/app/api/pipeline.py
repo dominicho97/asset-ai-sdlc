@@ -26,4 +26,6 @@ def board(request: Request):
 @router.post("/deals/{id}/move")
 def move(id: str, body: Move, request: Request):
     with request.app.state.engine.begin() as conn:
-        return pipeline.move(conn, id, body.stage, body.insertion_index, body.expected_revision)
+        return pipeline.move(
+            conn, id, body.stage, body.insertion_index, body.expected_revision
+        )

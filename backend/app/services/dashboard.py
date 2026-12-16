@@ -2,8 +2,10 @@ from sqlalchemy import select
 
 from backend.app import clock
 from backend.app.contracts import aggregate_cents
-from backend.app.database import activities, deals
-from backend.app.services import activities as activity_service, deals as deal_service, pipeline
+from backend.app.database import deals
+from backend.app.services import activities as activity_service
+from backend.app.services import deals as deal_service
+from backend.app.services import pipeline
 
 
 def month_key(day, offset=0):
@@ -30,13 +32,21 @@ def dashboard(conn, recent_limit):
     current = months[month_key(today)]
     for month in months.values():
         month["won_value_cents"] = aggregate_cents(month["won_value_cents"])
-    records = [activity_service.event(row) for row in conn.execute(activity_service.projection).mappings()]
+    records = [
+        activity_service.event(row)
+        for row in conn.execute(activity_service.projection).mappings()
+    ]
     follow_ups = sorted(
-        ({**event, "overdue": event["follow_up_date"] < today.isoformat()}
-         for event in records if event["follow_up_date"] and not event["completed_at"]),
+        (
+            {**event, "overdue": event["follow_up_date"] < today.isoformat()}
+            for event in records
+            if event["follow_up_date"] and not event["completed_at"]
+        ),
         key=lambda event: (event["follow_up_date"], event["id"]),
     )
-    recent = activity_service.newest([*records, *deal_service.history(conn, select(deals.c.id))])
+    recent = activity_service.newest(
+        [*records, *deal_service.history(conn, select(deals.c.id))]
+    )
     return {
         "today": today.isoformat(),
         "metrics": {
@@ -46,8 +56,11 @@ def dashboard(conn, recent_limit):
             "won_this_month_count": current["won_count"],
         },
         "months": list(months.values()),
-        "pipeline": [{key: value for key, value in column.items() if key != "deals"}
-                     for column in board["columns"] if column["stage"] not in deal_service.CLOSED],
+        "pipeline": [
+            {key: value for key, value in column.items() if key != "deals"}
+            for column in board["columns"]
+            if column["stage"] not in deal_service.CLOSED
+        ],
         "follow_ups": follow_ups,
         "recent_activity": recent[:recent_limit],
         "recent_total": len(recent),

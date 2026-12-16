@@ -1,0 +1,5 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = ['''(^|[\\/])(?:node_modules|\.venv|\.git|\.pytest_cache|\.ruff_cache|__pycache__|coverage|playwright-report|test-results|dist)(?:[\\/]|$)''', '''(^|[\\/])\.env$''']

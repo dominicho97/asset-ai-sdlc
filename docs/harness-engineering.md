@@ -27,3 +27,28 @@ We used this prompt to connect the standards to both workflows.
 ```text
 from AGENTS.md Point to docs/STANDARDS.md from AGENTS.md, and add a line to docs/REVIEW.md to check changes against it. Don't change docs/STANDARDS.md.
 ```
+
+## Enforced code checks
+
+Run `npm run check` from the repository root before handing off changes. It runs every check and exits nonzero if any check fails. Use `npm run check:quick` during development to skip Playwright, and `npm run format` to apply Prettier and Ruff formatting.
+
+- **Frontend** runs Prettier, ESLint with the recommended TypeScript, React Hooks and accessibility rules, and `tsc --noEmit`.
+- **Backend** runs `ruff format --check`, `ruff check` and `ty check`.
+- **Complexity** is capped at 15 per function by ESLint's `complexity` rule and Ruff's `C901` rule.
+- **Secrets** are scanned by Gitleaks in the working tree and Git history. The working-tree scan allows the Git-ignored `.env`.
+- **Tests** run through `npm test`. Vitest requires 80% coverage each for statements, branches, functions and lines. pytest requires 80% line coverage. The full check also runs Playwright.
+
+Fix violations while keeping the rules enabled. Ask before changing a rule that does not suit the project. Verification results are recorded in [STATUS.md](STATUS.md#quality-checks).
+
+We used this prompt to introduce the checks.
+
+```text
+Add npm run check, which runs all of these and fails if any of them fails:
+- Prettier and ESLint for the frontend, using the recommended TypeScript, React Hooks and accessibility rules
+- ruff format and ruff check for the backend
+- A maximum cyclomatic complexity of 15 per function, using ESLint's complexity rule and ruff's C901 rule
+- tsc for the frontend and ty for the backend
+- gitleaks across the repo, allowing the git-ignored .env
+- npm test, with unit test coverage of at least 80%
+Add npm run check:quick, which runs the same checks without the end-to-end tests. Add npm run format to fix the formatting. Fix what the checks find, without weakening any rule. If a rule doesn't suit this project, ask me first. Add npm run check to AGENTS.md, run it and show me the output.
+```

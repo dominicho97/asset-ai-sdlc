@@ -1,10 +1,19 @@
-from datetime import date
 import re
-from typing import Annotated
-from pydantic import AwareDatetime, model_validator, BaseModel, ConfigDict, StringConstraints, Field, field_validator
-from email_validator import validate_email, EmailNotValidError
+from datetime import date
+from typing import Annotated, Literal
 from urllib.parse import urlparse
-from typing import Literal
+
+from email_validator import EmailNotValidError, validate_email
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
+from pydantic_core import PydanticCustomError
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -24,13 +33,16 @@ class Organization(BaseModel):
     @field_validator("website")
     @classmethod
     def website_url(cls, value):
-        if value and (urlparse(value).scheme not in ("http", "https") or not urlparse(value).hostname):
+        if value and (
+            urlparse(value).scheme not in ("http", "https")
+            or not urlparse(value).hostname
+        ):
             raise ValueError("Enter an HTTP or HTTPS website")
         return value
 
 
 class OrganizationPatch(Organization):
-    name: Name = None  # Omitted fields differ from explicit null, which fails validation.
+    name: Annotated[Name, Field(default=None)]
 
 
 class Contact(BaseModel):
@@ -59,7 +71,7 @@ class Contact(BaseModel):
 
 
 class ContactPatch(Contact):
-    name: Name = None
+    name: Annotated[Name, Field(default=None)]
 
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
@@ -81,7 +93,7 @@ class Deal(BaseModel):
     value_cents: Cents
     expected_close_date: date
     stage: Stage = "new"
-    probability: Probability = None
+    probability: Annotated[Probability, Field(default=None)]
     actual_close_date: date | None = None
 
     @field_validator("expected_close_date", "actual_close_date", mode="before")
@@ -91,15 +103,17 @@ class Deal(BaseModel):
 
 
 class DealPatch(Deal):
-    name: Name = None
-    organization_id: Name = None
-    main_contact_id: Name = None
-    value_cents: Cents = None
-    expected_close_date: date = None
+    name: Annotated[Name, Field(default=None)]
+    organization_id: Annotated[Name, Field(default=None)]
+    main_contact_id: Annotated[Name, Field(default=None)]
+    value_cents: Annotated[Cents, Field(default=None)]
+    expected_close_date: Annotated[date, Field(default=None)]
 
 
 def date_only(value):
-    if value is not None and (not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
+    if value is not None and (
+        not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)
+    ):
         raise ValueError("Enter a date in YYYY-MM-DD format")
     return value
 
@@ -108,7 +122,7 @@ class ActivityFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
     type: Literal["note", "call", "email"]
     description: Name
-    occurred_at: AwareDatetime = None
+    occurred_at: Annotated[AwareDatetime, Field(default=None)]
     follow_up_date: date | None = None
 
     @field_validator("follow_up_date", mode="before")
@@ -120,7 +134,9 @@ class ActivityFields(BaseModel):
     @classmethod
     def validate_time(cls, value):
         if not isinstance(value, str):
-            raise ValueError("Enter a timestamp with a time zone")
+            raise PydanticCustomError(
+                "timestamp_type", "Enter a timestamp with a time zone"
+            )
         return value
 
 
@@ -136,6 +152,6 @@ class Activity(ActivityFields):
 
 
 class ActivityPatch(ActivityFields):
-    type: Literal["note", "call", "email"] = None
-    description: Name = None
-    completed: Annotated[bool, Field(strict=True)] = None
+    type: Annotated[Literal["note", "call", "email"], Field(default=None)]
+    description: Annotated[Name, Field(default=None)]
+    completed: Annotated[bool, Field(strict=True, default=None)]

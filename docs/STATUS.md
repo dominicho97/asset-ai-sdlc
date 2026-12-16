@@ -34,10 +34,10 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 - Added the README Testing stage with reusable prompts for the unified test runner and the Playwright comparison against the selected mockup.
 
-- Compared the live Dashboard and Pipeline with the selected mockup in Chrome at 1280 × 720 and 1600 × 1100. Matched the sidebar, dashboard summary panel, chart styling and follow-up hierarchy, and the pipeline columns and card layout. Playwright captures are in `.cache/mockup-review/`.
+- Compared the live Dashboard and Pipeline with the selected mockup in Chrome at 1280 Ã— 720 and 1600 Ã— 1100. Matched the sidebar, dashboard summary panel, chart styling and follow-up hierarchy, and the pipeline columns and card layout. Playwright captures are in `.cache/mockup-review/`.
 
-- Milestones 1–3 delivered the local services, organization and contact flows, database lifecycle, relationship validation and the board feasibility fixture. The Windows Chrome suite passed organization and contact workflows, backend restart, keyboard placement, pointer insertion and horizontal board scrolling.
-- Milestones 4–5 delivered deal CRUD, stage rules and customer promotion, activity CRUD, immutable stage history, timeline projections, follow-up completion and deletion rules. The isolated Windows Chrome deal and activity scenarios passed.
+- Milestones 1â€“3 delivered the local services, organization and contact flows, database lifecycle, relationship validation and the board feasibility fixture. The Windows Chrome suite passed organization and contact workflows, backend restart, keyboard placement, pointer insertion and horizontal board scrolling.
+- Milestones 4â€“5 delivered deal CRUD, stage rules and customer promotion, activity CRUD, immutable stage history, timeline projections, follow-up completion and deletion rules. The isolated Windows Chrome deal and activity scenarios passed.
 - Milestone 6 connected the production board to revision-checked moves. The backend verifies insertion, reorder, rollback, stage history and normalized positions. The client previews moves and reconciles stale revisions and uncertain responses with the server.
 - Milestone 7 added the dashboard, backend metrics and a realistic seed of 12 organizations, 30 contacts, 36 deals and 70 human activities. Upgrading a database preserves existing records and its seed marker. A new database or an explicit reset gets the complete sample.
 - Windows operational proof ran `npm.cmd run dev` with an isolated database, created a sentinel organization, stopped both services with Ctrl+C, checked both ports were released, relaunched and found the sentinel. After shutdown, `npm.cmd run seed` restored the fictional dataset. Chrome fixtures use separate ports and temporary databases.
@@ -47,7 +47,7 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 - Node 24.17.0, Python 3.12.11, Chrome 158.0.8127.108. `npm.cmd run build` passed TypeScript and the production build. Vite reports a bundle size warning for the chart-heavy frontend chunk.
 - `npm.cmd test` passed 11 Vitest tests, 48 pytest tests and 20 Playwright scenarios. It verified that the demo database digest did not change. The final focused pipeline run passed 5 scenarios, including pointer drops between cards. The final Vitest rerun passed all 11 tests, including exact cent display up to the accepted per-deal limit.
 - Fault injection verified the test runner invokes all three suites even when a suite fails, a child cannot start, or a child terminates by signal. Each failure returned exit code `1`. A fresh `npm.cmd test` run returned `0` with all 79 tests passing. The full output is in `.cache/npm-test-output.log`.
-- Chrome ran at 1280 × 720, with a second visual pass at 1600 × 1100. Dashboard and board screenshots are in the [Playwright report](../playwright-report/index.html) and `test-results/visual-review-dashboard-and-pipeline-at-*`. The sales-day and record-detail dialog screenshots are report attachments. After visual review, the forms were compacted and the focused visual, deal and accessibility rerun passed all 4 scenarios. The reviewed final captures are under `.cache/final-visual/`. Browser tests fail on unexpected console errors and uncaught page errors.
+- Chrome ran at 1280 Ã— 720, with a second visual pass at 1600 Ã— 1100. Dashboard and board screenshots are in the [Playwright report](../playwright-report/index.html) and `test-results/visual-review-dashboard-and-pipeline-at-*`. The sales-day and record-detail dialog screenshots are report attachments. After visual review, the forms were compacted and the focused visual, deal and accessibility rerun passed all 4 scenarios. The reviewed final captures are under `.cache/final-visual/`. Browser tests fail on unexpected console errors and uncaught page errors.
 
 | Intent criterion | Windows evidence |
 | --- | --- |
@@ -96,3 +96,17 @@ macOS and Linux remain unverified. The Ubuntu WSL environment has no native Node
 - Documented uv usage, Playwright MCP configuration for Codex, and the project brand skill in `README.md`. Verified uv is installed; Codex CLI is not on the terminal PATH, so CLI MCP registration remains unverified.
 - Documented the `frontend-design` skill installation command, project location, and usage alongside `brand` in `README.md`.
 - Updated `README.md` to record the Playwright MCP command used and clarify the command pattern for installing project-level skills for Codex.
+
+## Quality checks
+
+Run `npm run check` for Prettier, ESLint, Ruff, tsc, ty, Gitleaks and all tests. `npm run check:quick` skips Playwright. `npm run format` applies Prettier and Ruff formatting. Install Gitleaks and make its binary available on PATH before running either check.
+
+The JavaScript and Python complexity rules cap functions at 15. Vitest requires 80% each for statements, branches, functions and lines. pytest requires 80% line coverage. Gitleaks scans the working tree and all Git refs with redacted output. The working-tree config allows local `.env` files, and the history scan uses the default secret rules.
+
+Contacts and organizations use TanStack Table's core API with read-only table state. The API continues to handle sorting and filtering, and the recommended React Hooks rules stay enabled.
+
+Verified on Windows PowerShell with `npm.cmd run format` and `npm.cmd run check:quick`. Vitest passed 34 tests with 85.55% statements, 82.94% branches, 83.84% functions and 87.93% lines. pytest passed 49 tests with 98.69% coverage.
+
+`npm.cmd run check` exited 0 on Windows PowerShell. All static checks passed, Gitleaks found no leaks in either scan, and Playwright passed all 20 tests in Chrome.
+
+The enforced checks and the original implementation prompt are documented in [Harness Engineering](harness-engineering.md#enforced-code-checks).
