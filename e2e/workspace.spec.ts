@@ -7,7 +7,7 @@ test('local smoke, cold-cache assets and owned backend restart',async({page,serv
   expect((await page.request.get(`${services.url}/api/health`)).ok()).toBeTruthy();
   await page.reload();await expect(page.getByRole('heading',{name:'Current pipeline'})).toBeVisible();
 });
-test('board scrolls and accepts pointer and keyboard placement',async({page,services})=>{
+test('board scrolls and accepts pointer and keyboard placement',{tag:'@drag-regression'},async({page,services})=>{
   await page.goto(`${services.url}/feasibility`);
   await page.evaluate(()=>document.fonts.ready);
   const a=page.getByRole('button',{name:'Move A',exact:true});
@@ -22,19 +22,30 @@ test('board scrolls and accepts pointer and keyboard placement',async({page,serv
   await expect(page.locator('[data-column="Proposal"] [data-card="A"]')).toBeVisible();
   expect(await page.locator('.board').evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
 });
-test('arbitrary pointer insertion first, middle, last and same-column order',async({page,services})=>{
+test('arbitrary pointer insertion first, middle, last and same-column order',{tag:'@drag-regression'},async({page,services})=>{
   await page.setViewportSize({width:1600,height:1100});
   await page.goto(`${services.url}/feasibility`);await page.evaluate(()=>document.fonts.ready);
   async function drag(id:string,target:string,after=false){
     const handle=page.getByRole('button',{name:`Move ${id}`,exact:true});
-    await handle.hover();const source=await handle.boundingBox();
-    if(!source)throw new Error('Missing source card');
-    await page.mouse.down();await page.mouse.move(source.x+source.width/2+8,source.y+source.height/2,{steps:3});
-    await expect(handle).toHaveAttribute('aria-pressed','true');
-    const dest=await page.locator(`[data-card="${target}"]`).boundingBox();
-    if(!source||!dest)throw new Error('Missing card');
-    await page.mouse.move(dest.x+dest.width/2,dest.y+dest.height*(after?.85:.15),{steps:20});await page.mouse.up();
-    await expect(page.getByRole('button',{name:`Move ${id}`,exact:true})).not.toHaveAttribute('aria-pressed','true');
+    const position = { x: 16, y: 12 };
+    await handle.hover({ position });
+    const source = await handle.boundingBox();
+    if (!source) throw new Error('Missing source handle');
+    const x = source.x + position.x;
+    const y = source.y + position.y;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    try {
+      // Start from the same point used for pickup and cross the sensor threshold.
+      await page.mouse.move(x + 24, y);
+      await expect(handle).toHaveAttribute('aria-pressed', 'true');
+      const dest = await page.locator(`[data-card="${target}"]`).boundingBox();
+      if (!dest) throw new Error('Missing destination card');
+      await page.mouse.move(dest.x + dest.width / 2, dest.y + dest.height * (after ? 0.85 : 0.15), { steps: 20 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(handle).not.toHaveAttribute('aria-pressed', 'true');
   }
   await drag('A','D',true);await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["D","A","E"]');
   await drag('B','D');await expect(page.getByLabel('Saved order')).toContainText('"Qualified":["B","D","A","E"]');

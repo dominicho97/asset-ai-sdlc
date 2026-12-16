@@ -114,7 +114,7 @@ test('create in a column and retry a confirmed rejected move',async({page,servic
   await expect(page.getByRole('region',{name:'Negotiation',exact:true}).getByRole('link',{name:'Column-created opportunity',exact:true})).toBeVisible();
 });
 
-test('keyboard reorder persists on the production board',async({page,services})=>{
+test('keyboard reorder persists on the production board',{tag:'@drag-regression'},async({page,services})=>{
   await page.goto(services.url+'/pipeline');
   const first=page.getByRole('button',{name:'Move Process review',exact:true});
   const next=await page.getByRole('region',{name:'New',exact:true}).getByRole('article').nth(1).getByRole('link').innerText();

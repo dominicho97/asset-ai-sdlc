@@ -110,3 +110,9 @@ Verified on Windows PowerShell with `npm.cmd run format` and `npm.cmd run check:
 `npm.cmd run check` exited 0 on Windows PowerShell. All static checks passed, Gitleaks found no leaks in either scan, and Playwright passed all 20 tests in Chrome.
 
 The enforced checks and the original implementation prompt are documented in [Harness Engineering](harness-engineering.md#enforced-code-checks).
+
+The feasibility board's pointer insertion test now uses the same explicit point for hover and pickup, then moves beyond the drag sensor's activation threshold before targeting the destination. On Windows, Playwright passed all 20 tests. The initial Vitest run timed out in several tests while the repeat browser run was active. A separate unit run passed all 34 Vitest and 49 pytest tests with coverage enabled. The macOS CI rerun remains unverified.
+
+The Validate workflow repeats the three `@drag-regression` scenarios three times on macOS after the full suite. This covers the earlier keyboard pickup regressions on both boards and the later pointer insertion regression. Retries are disabled for the repeat step so an intermittent failure fails the job and retains its Playwright evidence.
+
+Verified the updated workflow commands locally on Windows. The full suite passed 103 tests, and all nine drag repeat runs passed without retries. The hosted macOS run remains unverified.
