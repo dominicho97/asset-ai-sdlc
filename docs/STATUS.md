@@ -124,3 +124,5 @@ On Windows, the revised workspace drag scenarios passed in isolation and the ful
 The macOS repeat log showed three pointer drags failing before activation on cards B or C, plus a failed pointer drop onto Proposal in the mixed keyboard and pointer test. The shared workspace drag helper now checks the pickup point against the handle and waits a browser frame between the press and the activation movement. The previous drop-target checks still run after activation.
 
 After the pickup changes, `npm.cmd test` again exited 0 on Windows with all 103 tests passing. The hosted macOS result for these changes has not been verified.
+
+The Validate matrix now uses the standard `macos-26-intel` runner after GitHub failed to allocate a hosted arm64 runner. The macOS job still runs the full Chrome suite and supports the manual drag repeat step. Hosted Intel execution remains unverified.
