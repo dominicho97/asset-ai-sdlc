@@ -1,0 +1,15 @@
+glob_matcher: doublestar
+
+pre-commit:
+  follow: true
+  jobs:
+    - name: prettier
+      glob: "frontend/**"
+      run: node scripts/format-staged-frontend.mjs --write --ignore-unknown --ignore-path frontend/.prettierignore -- {staged_files}
+      stage_fixed: true
+    - name: ruff-format
+      glob: "backend/**/*.py"
+      run: uv run --offline --no-sync ruff format -- {staged_files}
+      stage_fixed: true
+    - name: lint-types-and-secrets
+      run: node scripts/check.mjs --pre-commit

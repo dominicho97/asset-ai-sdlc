@@ -1,10 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { root } from './processes.mjs';
 
-const scans = [
-  { args: ['dir', '--config', '.gitleaks.toml'] },
-  { args: ['git', '--log-opts=--all'], config: '[extend]\nuseDefault = true' },
-];
+const defaultRules = '[extend]\nuseDefault = true';
+const scans = process.argv.includes('--staged')
+  ? [{ args: ['git', '--staged'], config: defaultRules }]
+  : [
+      { args: ['dir', '--config', '.gitleaks.toml'] },
+      { args: ['git', '--log-opts=--all'], config: defaultRules },
+    ];
 
 for (const { args, config } of scans) {
   const env = { ...process.env };

@@ -19,3 +19,11 @@ Update `docs/STATUS.md` when you finish a piece of work
 Run `npm test` from the repository root before handing off changes. It must run the full Vitest, pytest, and Playwright suites, continue through every suite after a failure, and exit nonzero if any suite fails. On Windows PowerShell, use `npm.cmd test` if script execution blocks `npm`.
 
 Run `npm run check` from the repository root before handing off changes. It runs formatting checks, lint, type checks, Gitleaks and the complete test suite with unit coverage gates. Use `npm run check:quick` to skip Playwright during iteration and `npm run format` to apply formatting.
+
+## Hooks
+
+Lefthook formats staged frontend and backend files, stages the formatting fixes, then runs lint, type checks and Gitleaks on the staged diff. It skips tests. Run `npx --no lefthook install` if npm lifecycle scripts were skipped during installation.
+
+Review and trust the project hooks in Codex under Settings > Hooks or through `/hooks` in the CLI. The Stop hook runs `npm run check:quick` and requests one repair pass if it fails.
+
+Leave all `.env` files to the user. The Codex tool hook blocks patches that target them and shell commands that explicitly reference them. Use `.env.example` for changes to documented configuration.

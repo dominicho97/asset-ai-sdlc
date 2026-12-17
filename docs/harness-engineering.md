@@ -52,3 +52,26 @@ Add npm run check, which runs all of these and fails if any of them fails:
 - npm test, with unit test coverage of at least 80%
 Add npm run check:quick, which runs the same checks without the end-to-end tests. Add npm run format to fix the formatting. Fix what the checks find, without weakening any rule. If a rule doesn't suit this project, ask me first. Add npm run check to AGENTS.md, run it and show me the output.
 ```
+
+## Git and Codex hooks
+
+Lefthook installs the pre-commit hook during a local npm install. If you skipped npm lifecycle scripts, run `npx --no lefthook install` from the repository root. Gitleaks must be on PATH. The hook applies Prettier and Ruff to staged frontend and backend files and stages the formatting fixes. It then runs ESLint, Ruff lint, TypeScript, and ty for the project, and scans the staged diff with Gitleaks. It skips tests. [Lefthook configuration](../lefthook.yml)
+
+The pre-commit jobs launch frontend checks through Node so they can run when Git Bash cannot find the Windows npm launcher.
+
+For automatic execution in local Codex, review and trust the project hooks in **Settings → Hooks** or use `/hooks` in the CLI. [Project hook configuration](../.codex/hooks.json) · [Codex hook documentation](https://learn.chatgpt.com/docs/hooks)
+
+- **Stop** runs `npm run check:quick` when Codex tries to end a turn. A failure sends the check output back to Codex for one repair pass. The next Stop event lets the turn end.
+- **PreToolUse** denies patches that target `.env` and shell commands that explicitly reference it. Codex can still edit `.env.example`. The guard inspects tool inputs and cannot catch indirect writes made by a script.
+
+On Windows, a disposable Git repository verified that both formatters updated the index, unstaged edits were preserved, tests were skipped, and Gitleaks blocked a synthetic token present only in the index. Sample Codex events verified the `.env` denials, the single Stop failure response, and the subsequent allowance. The configured Stop command also passed the real quick check when invoked from `frontend/`. [Verification record](STATUS.md#git-and-codex-hooks)
+
+We used this prompt to introduce the hooks.
+
+```text
+Add three hooks:
+- A lefthook pre-commit hook that formats the staged files, then runs lint, types and gitleaks. Skip the tests, so that it stays quick.
+- A hook for this coding agent that runs npm run check:quick when you finish a turn and sends any failure back to you to fix. It should block once and then let you stop, so it can't loop forever.
+- A hook for this coding agent that blocks any edit to .env.
+Test each one and tell me how you tested it. If this coding agent doesn't support one of these hooks, tell me.
+```

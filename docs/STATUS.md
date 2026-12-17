@@ -13,6 +13,14 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ## Implementation and verification
 
+### Git and Codex hooks
+
+- The pre-commit jobs launch Node directly to avoid Git Bash's Windows npm launcher. Disposable Windows commits verified formatting and staged-secret rejection with a deliberately broken npm shim on PATH.
+- The [Harness Engineering guide](harness-engineering.md#git-and-codex-hooks) describes hook setup, behavior, limits, and verification.
+- Lefthook installs the pre-commit hook during local npm installation. The hook formats staged frontend and backend files, stages the fixes, runs frontend and backend lint and type checks, and scans the staged diff with Gitleaks. Gitleaks must be on PATH. The hook skips all tests.
+- Review the project hooks in Codex under Settings > Hooks or through `/hooks` in the CLI. The Stop hook runs `npm run check:quick` and sends a failing result back for one repair pass. The PreToolUse hook blocks patches targeting `.env` and shell commands that explicitly reference it. This guard checks tool inputs and cannot enforce filesystem permissions against indirect writes.
+- On Windows, a disposable Git repository verified both formatters, preservation of partially staged changes, and rejection of a synthetic token present only in the index. Sample Codex events verified the one-time Stop failure response and the `.env` denials. The configured Stop command also passed the real quick check when invoked from `frontend/`. The full check passed 34 Vitest tests, 49 pytest tests and 20 Playwright tests.
+
 ### Findings from the review of main
 
 - Dashboard and pipeline aggregates could lose cents when the sum of valid deals exceeded JavaScript's safe integer range. The API now sends larger aggregates as decimal strings and the browser preserves exact cents in totals, chart tooltips and move previews.
