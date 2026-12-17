@@ -94,3 +94,9 @@ Add .github/workflows/ci.yml with one job named check that runs on every push to
 
 only do this when we don't have it, if there's something missing add it
 ```
+
+## Improve the harness at Deploy
+
+After fixing the review findings and before merging, follow [IMPROVE.md](IMPROVE.md) as directed by [AGENTS.md](../AGENTS.md). Use review findings, user corrections, and check failures to identify mistakes that have happened twice. Add an automated check when a tool can catch the mistake. Record other recurring corrections in the agent or review instructions, or propose a change to the coding standards for the person to make.
+
+Remove outdated guidance and update the improvement checklist as the final step. [Verification record](STATUS.md#implementation-and-verification)

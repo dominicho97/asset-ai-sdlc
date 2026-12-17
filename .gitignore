@@ -219,6 +219,7 @@ data/
 *.sqlite3-*
 *.sqlite3.lock
 playwright-report/
+/.playwright-mcp/
 test-results/
 
 # PyPI configuration file

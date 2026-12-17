@@ -13,7 +13,9 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ## Implementation and verification
 
-At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes and before merge. AGENTS.md links to that step.
+Codex project subagents provide branch review and browser-based UI checks. The reviewer follows the review policy with read-only instructions. The UI checker uses Playwright MCP and saves screenshots under the ignored `.playwright-mcp/` directory. Both inherit the session model because Sonnet is unavailable in this Codex session.
+
+At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes and before merge. AGENTS.md links to that step, and the [Harness Engineering guide](harness-engineering.md#improve-the-harness-at-deploy) explains how to turn recurring mistakes into checks or guidance.
 
 ### Git and Codex hooks
 
