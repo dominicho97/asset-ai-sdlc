@@ -13,6 +13,8 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 
 ## Implementation and verification
 
+At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes and before merge. AGENTS.md links to that step.
+
 ### Git and Codex hooks
 
 - The pre-commit jobs launch Node directly to avoid Git Bash's Windows npm launcher. Disposable Windows commits verified formatting and staged-secret rejection with a deliberately broken npm shim on PATH.
