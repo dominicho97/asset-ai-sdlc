@@ -142,3 +142,5 @@ On Windows with CI enabled, both `npm.cmd test` and `npm.cmd run check:quick` ex
 The Validate workflow now runs the full suite on Windows and Ubuntu. The hosted macOS job and its manual drag-repeat option were removed after recurring runner allocation and test failures. Drag regression scenarios run as part of the full browser suite on both CI platforms.
 
 The workflow YAML parsed and its Windows and Ubuntu matrix was verified locally. On Windows with CI enabled, `npm.cmd run check` exited 0 with all 103 tests passing.
+
+The [CI workflow](../.github/workflows/ci.yml) runs one Ubuntu `check` job on pushes to any branch. It scans Git history and the checkout with Gitleaks before setting up Node and uv, then runs the full check with the runner's Google Chrome. It uploads the Playwright report if the job fails and the report exists. The [Harness Engineering guide](harness-engineering.md#github-actions-quality-gate) records the configuration, original prompt, and local verification.
