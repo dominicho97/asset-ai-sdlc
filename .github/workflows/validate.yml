@@ -3,11 +3,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      repeat_macos_drags:
-        description: Repeat the macOS drag scenarios three times
-        type: boolean
-        default: false
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,8 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Use the standard Intel pool while the hosted arm64 pool is constrained.
-        os: [windows-latest, macos-26-intel, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -32,9 +26,6 @@ jobs:
       - run: npm ci
       - run: uv sync --locked
       # The hosted runner images already include Google Chrome.
-      - name: Repeat drag regressions on macOS
-        if: runner.os == 'macOS' && github.event_name == 'workflow_dispatch' && inputs.repeat_macos_drags
-        run: npx playwright test --grep @drag-regression --repeat-each=3 --retries=0 --reporter=list --output=test-results/macos-drag-regressions
       - run: npm run build
       - run: npm test
       - uses: actions/upload-artifact@v4

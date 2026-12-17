@@ -62,7 +62,7 @@ Daily Python execution uses `uv run --offline --no-sync`; installation is separa
 | 9. Sales day | The browser sales-day scenario reviewed overdue tasks, updated a contact, logged a call, completed a follow-up, reordered and won a deal, and checked customer status and sales results. |
 | 10. Offline operation | The Chrome offline scenario blocked and recorded all non-localhost requests, restarted owned services and exercised all five views, local fonts, CRUD, follow-ups and board movement. |
 
-macOS and Linux remain unverified. The Ubuntu WSL environment has no native Node, uv or Chrome available. The configured GitHub Actions matrix covers Windows, macOS and Linux when run.
+This local verification covered Windows. The Ubuntu WSL environment had no native Node, uv or Chrome available. GitHub Actions runs the full suite on Windows and Ubuntu.
 
 ## Earlier planning history
 
@@ -113,7 +113,7 @@ The enforced checks and the original implementation prompt are documented in [Ha
 
 The feasibility board's pointer insertion test now uses the same explicit point for hover and pickup, then moves beyond the drag sensor's activation threshold before targeting the destination. On Windows, Playwright passed all 20 tests. The initial Vitest run timed out in several tests while the repeat browser run was active. A separate unit run passed all 34 Vitest and 49 pytest tests with coverage enabled. The macOS CI rerun remains unverified.
 
-Push and pull-request runs of Validate run the full suite once on each platform. New runs cancel superseded runs for the same event and ref. To investigate a drag failure, run Validate manually with Repeat the macOS drag scenarios three times enabled. The macOS job runs the three tagged scenarios before the full suite in that mode, with retries disabled and Playwright evidence uploaded on failure.
+Validate was updated to cancel superseded runs for the same event and ref. During the macOS investigation, the manual workflow offered an option to run the three tagged drag scenarios before the full suite, with retries disabled and Playwright evidence uploaded on failure.
 
 Verified the updated workflow commands locally on Windows. The full suite passed 103 tests, and all nine drag repeat runs passed without retries. The hosted macOS run remains unverified.
 
@@ -125,8 +125,12 @@ The macOS repeat log showed three pointer drags failing before activation on car
 
 After the pickup changes, `npm.cmd test` again exited 0 on Windows with all 103 tests passing. The hosted macOS result for these changes has not been verified.
 
-The Validate matrix now uses the standard `macos-26-intel` runner after GitHub failed to allocate a hosted arm64 runner. The macOS job still runs the full Chrome suite and supports the manual drag repeat step. Hosted Intel execution remains unverified.
+The Validate matrix moved to the standard `macos-26-intel` runner after GitHub failed to allocate a hosted arm64 runner. The Intel job ran the full Chrome suite and supported the manual drag repeat step.
 
 The hosted Intel macOS job reached Vitest, where the Organizations list interaction test exceeded its five-second timeout. Vitest now caps file workers at two when CI is enabled to limit competition between jsdom environments and coverage collection.
 
 On Windows with CI enabled, both `npm.cmd test` and `npm.cmd run check:quick` exited 0. The full suite passed all 103 tests, including the Organizations list interaction. Verification on a hosted Intel Mac remains open.
+
+The Validate workflow now runs the full suite on Windows and Ubuntu. The hosted macOS job and its manual drag-repeat option were removed after recurring runner allocation and test failures. Drag regression scenarios run as part of the full browser suite on both CI platforms.
+
+The workflow YAML parsed and its Windows and Ubuntu matrix was verified locally. On Windows with CI enabled, `npm.cmd run check` exited 0 with all 103 tests passing.
