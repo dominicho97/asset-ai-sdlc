@@ -1,6 +1,5 @@
 name: Validate
 on:
-  push:
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -8,6 +7,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:

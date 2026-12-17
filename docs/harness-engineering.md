@@ -78,7 +78,7 @@ Test each one and tell me how you tested it. If this coding agent doesn't suppor
 
 ## GitHub Actions quality gate
 
-The CI workflow runs a single `check` job on `ubuntu-latest` for every push to any branch. The separate Validate workflow continues to run the test suite on Windows and Ubuntu. [CI workflow](../.github/workflows/ci.yml) · [Validate workflow](../.github/workflows/validate.yml)
+The CI workflow runs a single `check` job on `ubuntu-latest` for every push to any branch. Validate runs the Windows and Ubuntu test matrix for pull requests from forks, where a branch push does not trigger CI in this repository. Maintainers can also dispatch Validate manually. [CI workflow](../.github/workflows/ci.yml) · [Validate workflow](../.github/workflows/validate.yml)
 
 1. Check out the full Git history, install the checksum-verified Gitleaks binary, and scan Git history and the checkout. A finding fails the job before Node or uv setup.
 2. Set up Node 24 and Python 3.12. The workflow pins `astral-sh/setup-uv` to `v10.4.2` and uses `version: latest` to install uv.
