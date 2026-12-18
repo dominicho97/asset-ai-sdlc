@@ -19,6 +19,8 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 The [Subagents guide](subagents.md) records the setup and smoke-test prompts, current model availability, and verification history.
 
+The Dashboard and Pipeline smoke review captured both pages through Playwright MCP after the UI agent did not return a report. The reviewer found no Important issues in Stage 6 commit `e17d1ac`. Both app services stopped after the review. [Review prompt and outcome](subagents.md#dashboard-and-pipeline-review)
+
 ### Git and Codex hooks
 
 - The pre-commit jobs launch Node directly to avoid Git Bash's Windows npm launcher. Disposable Windows commits verified formatting and staged-secret rejection with a deliberately broken npm shim on PATH.

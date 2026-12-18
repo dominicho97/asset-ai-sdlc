@@ -1,8 +1,15 @@
 # Subagents
 
-## Setup prompt
+## Project agents
+
+- The reviewer follows the project review policy and reports Important findings before Nits. [Reviewer configuration](../.codex/agents/reviewer.toml) · [Review policy](REVIEW.md)
+- The UI checker inspects the running app with Playwright MCP, checks the product spec and brand skill, and saves screenshots under the Git-ignored `.playwright-mcp/` directory. [UI checker configuration](../.codex/agents/ui-check.toml)
+
+The Codex project configurations inherit the session model because Sonnet and Haiku are unavailable in this session.
 
 The course uses Sonnet for both agents so a different model can review the main session’s work. If the main session already uses Sonnet, change the reviewer to Haiku. Checking every page can take up to 40 minutes with a larger model.
+
+We used this prompt to describe the project agents.
 
 ```text
 Create two project subagents for this coding agent:
@@ -11,20 +18,19 @@ Create two project subagents for this coding agent:
 Leave the commits to me.
 ```
 
-## Project configuration
-
-- The reviewer follows the project review policy and reports Important findings before Nits. [Reviewer configuration](../.codex/agents/reviewer.toml) · [Review policy](REVIEW.md)
-- The UI checker inspects the running app with Playwright MCP, checks the product spec and brand skill, and saves screenshots under the Git-ignored `.playwright-mcp/` directory. [UI checker configuration](../.codex/agents/ui-check.toml)
-
-Sonnet and Haiku are unavailable in this Codex session. Both project configurations inherit the session model.
-
-## Smoke test prompt
+## Dashboard and Pipeline review
 
 Restart the coding agent after adding or changing the project agents so it loads their definitions. In Claude Code, type `/exit`, then run `claude` from the repository root.
+
+We used this prompt for the review.
 
 ```text
 Start the app, ask ui-check to look at the dashboard and the pipeline, and ask reviewer to review the commit "Deploy: harness improved". Then stop the app.
 ```
+
+We started the app with `npm run dev` on `subagents` and asked `ui-check` to inspect Dashboard and Pipeline. The agent did not return a report, so the main session opened both pages with Playwright MCP and confirmed they rendered with live data. It saved `.playwright-mcp/dashboard-smoke.png` and `.playwright-mcp/pipeline-smoke.png`.
+
+The requested commit title was absent from local history. The reviewer compared the matching Stage 6 commit `e17d1ac` with its parent and reported no Important findings. It flagged that the commit had removed the README workflow index and Dark Mode link, which were later restored on `darkmode`. We stopped the app and verified that both local services had shut down. [Verification record](STATUS.md#implementation-and-verification)
 
 ## Quicker CI
 
