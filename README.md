@@ -4,6 +4,11 @@
 
 See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup, the documentation refactor prompt, and the coding standards workflow.
 
+## Worked examples
+
+1. [Dark Mode](https://github.com/dominicho97/asset-ai-sdlc/blob/0a2276afb3a77dc33182035ba9b22b1aa297fe6f/docs/changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md)
+2. [Subagents](docs/subagents.md)
+
 ## Codex development setup
 
 ### Session commands

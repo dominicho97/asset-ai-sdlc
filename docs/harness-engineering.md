@@ -82,8 +82,9 @@ The CI workflow runs a single `check` job on `ubuntu-latest` for every push to a
 
 1. Check out the full Git history, install the checksum-verified Gitleaks binary, and scan Git history and the checkout. A finding fails the job before Node or uv setup.
 2. Set up Node 24 and Python 3.12. The workflow pins `astral-sh/setup-uv` to `v10.4.2` and uses `version: latest` to install uv.
-3. Install dependencies with `npm ci` and `uv sync --locked`, then run `npm run check`. Playwright uses the Google Chrome already installed on the runner.
-4. If the job fails and Playwright generated a report, upload `playwright-report/` as the `playwright-report` artifact.
+3. Install dependencies with `npm ci` and `uv sync --locked`, then run `npm run check:quick` for static checks, Gitleaks, Vitest and pytest.
+
+Playwright runs locally with `npm run check` and in the separate Validate workflow for fork pull requests and manual runs.
 
 The workflow requires no repository secrets. Local verification covered the workflow YAML and step order, Gitleaks scans of the checkout and Git history, and the full Windows test suite. A hosted run remains unverified. [Verification record](STATUS.md#quality-checks)
 

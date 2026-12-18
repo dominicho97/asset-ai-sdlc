@@ -14,6 +14,8 @@ Each change has a folder at `docs/changes/<branch name>/` containing its `intent
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Update [docs/subagents.md](docs/subagents.md) whenever project subagent configuration, workflow, or verification changes.
+
 At Deploy, follow [docs/IMPROVE.md](docs/IMPROVE.md) after the review fixes and before the merge.
 
 ## Tests
