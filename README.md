@@ -1,12 +1,8 @@
 # asset-ai-sdlc
 
-Accountable is a local sales CRM and an example of developing a product with an AI-assisted software development lifecycle.
+## Harness Engineering
 
-## Development workflow
-
-1. Start with the [Anthropic SDLC](#anthropic-sdlc) for the stages from intent through deployment and maintenance.
-2. Use the [Harness Engineering guide](docs/harness-engineering.md) for coding standards, checks, hooks and improvements to the development workflow.
-3. Follow [Dark mode implementation](docs/changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md) for a worked example with the intent, design and build plan.
+See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup, the documentation refactor prompt, and the coding standards workflow.
 
 ## Codex development setup
 

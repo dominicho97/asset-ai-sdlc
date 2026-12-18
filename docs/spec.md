@@ -99,7 +99,7 @@ The dashboard displays overdue follow-ups first, followed by upcoming follow-ups
 
 ### Shell and navigation
 
-The workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. The rail includes a keyboard-operable dark mode toggle with an accessible label, visible focus and a programmatically exposed state. Switching applies the theme immediately on the current page and preserves the current route. The theme applies to charts and tooltips, dialogs, status messages, and loading, empty and error states. The toggle is the only visual change to the light workspace. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
+The workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. The rail includes a keyboard-operable dark mode toggle with an accessible label, visible focus and a programmatically exposed state. Switching applies the theme immediately on the current page and preserves the current route. The theme applies to charts and tooltips, dialogs, status messages, and loading, empty and error states. Light mode preserves the existing design apart from the toggle and darker tooltip text on the Dashboard’s Deals won chart for readability. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
 
 | Route | Screen |
 | --- | --- |

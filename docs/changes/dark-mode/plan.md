@@ -14,7 +14,7 @@
 ## Order of work
 
 1. **Phase 1 — Theme and persistence.** Capture the current light Dashboard and Pipeline at a supported desktop viewport. Add the accessible toggle in the shared rail. Restore a valid saved theme at workspace startup and default to light when there is no usable preference. Keep switching responsive when storage is unavailable. Leave the feasibility fixture in light mode.
-2. **Phase 2 — Apply the brand tokens.** Preserve existing light values while adding the dark page, surface and ink tokens from the spec. Apply the theme to the pipeline, tables, forms, dialogs, status messages and loading, empty and error states. Check chart-specific rendering, keyboard focus and the sixth pipeline stage.
+2. **Phase 2 — Apply the brand tokens.** Preserve existing light values apart from the darker text in the Dashboard’s Deals won tooltip. Add the dark page, surface and ink tokens from the spec. Apply the theme to the pipeline, tables, forms, dialogs, status messages and loading, empty and error states. Check chart-specific rendering, keyboard focus and the sixth pipeline stage.
 3. **Phase 3 — Verify and capture.** Add the unit and browser tests below. Compare light mode with the baseline, review dark-mode contrast, and capture both themes with the same viewport and sample data. Run `npm test` and `npm run check` from the repository root and record results.
 
 ## Risks

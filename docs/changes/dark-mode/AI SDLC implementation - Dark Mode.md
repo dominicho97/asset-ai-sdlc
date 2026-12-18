@@ -112,3 +112,27 @@ Playwright captured the Dashboard and Pipeline in both themes at a 1600 × 1100 
 | --- | --- | --- |
 | Dashboard | [Screenshot](dashboard-light.png) | [Screenshot](dashboard-dark.png) |
 | Pipeline | [Screenshot](pipeline-light.png) | [Screenshot](pipeline-dark.png) |
+
+## Stage 6 — Deployment
+
+### Review fixes
+
+```text
+Review this branch against main with docs/REVIEW.md. Report only, skip style.
+```
+
+The review compared `darkmode` with `main` and found two discrepancies. The Dashboard’s Deals won tooltip deliberately darkened its light-mode text for readability, so the spec, intent and plan now record that exception. The opening of the course README was restored to match `main`. [Review policy](../../REVIEW.md) · [Technical guide](../../TECH_STACK.md)
+
+### Harness improvement
+
+```text
+Follow docs/IMPROVE.md for this change. Leave the commits to me.
+```
+
+The repository previously recorded Vitest timeouts during a concurrent browser run. During this review, a coverage write from a concurrent full check triggered a Vite reload in the running Playwright suite. [AGENTS.md](../../../AGENTS.md) now asks for sequential runs within a checkout because both commands share output directories.
+
+[The harness improvement guide](../../IMPROVE.md) now asks for earlier evidence before treating an issue as recurring and records where to document the outcome. The tooltip and README fixes are recorded here. Stage 4 already addressed the Windows checkout line endings through Git attributes.
+
+### Deployment verification
+
+The root `npm run check` exited 0 on Windows. Formatting, lint, type checks and both Gitleaks scans passed. The root `npm test` run within that check passed 42 Vitest, 49 pytest and 22 Playwright tests.

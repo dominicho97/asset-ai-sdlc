@@ -11,7 +11,7 @@ A dark mode with a toggle in the shared navigation rail across all five workspac
 ## Constraints
 
 - Light mode stays the default, and the app remembers the choice across page reloads and browser restarts in the same browser profile.
-- Light mode looks exactly as it does today, apart from the toggle.
+- Preserve the light design apart from the toggle and the contrast correction to the Dashboard’s Deals won tooltip.
 - Colors stay in one place, as tokens, with no scattered overrides.
 - Verify dark-mode text contrast using the qualitative guidance in [the product spec](../../spec.md#brand-tokens).
 - Charts, dialogs and messages follow the mode too.

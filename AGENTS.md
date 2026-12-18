@@ -22,6 +22,8 @@ Run `npm test` from the repository root before handing off changes. It must run 
 
 Run `npm run check` from the repository root before handing off changes. It runs formatting checks, lint, type checks, Gitleaks and the complete test suite with unit coverage gates. Use `npm run check:quick` to skip Playwright during iteration and `npm run format` to apply formatting.
 
+Run the root test and check commands one at a time in the same checkout. They share coverage and browser output directories, and a coverage write can trigger a Vite reload during a browser test.
+
 ## Hooks
 
 Lefthook formats staged frontend and backend files, stages the formatting fixes, then runs lint, type checks and Gitleaks on the staged diff. It skips tests. Run `npx --no lefthook install` if npm lifecycle scripts were skipped during installation.
