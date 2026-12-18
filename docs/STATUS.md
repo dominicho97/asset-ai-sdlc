@@ -34,6 +34,8 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 ### Implementation history
 
+- Updated the product spec for the dark mode design and recorded Stage 2 in [AI SDLC implementation: Dark Mode](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
+
 - Added the Stage 1 intent record in [AI SDLC implementation: Dark Mode](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
 
 - Documented the [dark mode intent](changes/dark-mode/intent.md) after confirming toggle placement, browser-profile persistence and contrast expectations. All 103 tests passed on Windows. The full check reported existing frontend formatting issues and one Gitleaks finding in Git history.

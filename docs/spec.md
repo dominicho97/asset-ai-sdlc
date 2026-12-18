@@ -12,7 +12,7 @@ This specification defines the current product baseline. [TECH_STACK.md](TECH_ST
 
 The five workspace sections are Dashboard, Organizations, Contacts, Deals, and Pipeline. They share persistent records, searchable and sortable tables, contact status filters, activities and follow-ups, and automatic deal stage history. The dashboard summarizes sales and daily work. A new database starts with sample data, which the reset command can restore.
 
-Outside the current scope are sign-in, user accounts, shared data, attribution to multiple users, remote deployment, ERP, dark mode, phone layouts, AI, email/calendar/phone integrations, currencies other than USD, reports outside the dashboard, tags, custom fields, editable pipeline stages, and import/export.
+Outside the current scope are sign-in, user accounts, shared data, attribution to multiple users, remote deployment, ERP, automatic matching of the device theme, phone layouts, AI, email/calendar/phone integrations, currencies other than USD, reports outside the dashboard, tags, custom fields, editable pipeline stages, and import/export.
 
 ## Functional requirements
 
@@ -33,6 +33,7 @@ Outside the current scope are sign-in, user accounts, shared data, attribution t
 | FR-13 | Dashboard metrics and charts reflect persisted records and update after relevant changes without a manual page refresh. |
 | FR-14 | Every successful mutation persists across browser refresh and application restart. Failed writes never appear as saved. |
 | FR-15 | One command starts both services; one command restores sample data; one command runs the complete test suite. |
+| FR-16 | Switch between light and dark mode from the shared navigation rail on all five workspace sections and their detail routes. Default to light and restore the selected theme after reloads and browser restarts in the same profile. |
 
 ## Data design and validation
 
@@ -98,7 +99,7 @@ The dashboard displays overdue follow-ups first, followed by upcoming follow-ups
 
 ### Shell and navigation
 
-The light-mode workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
+The workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. The rail includes a keyboard-operable dark mode toggle with an accessible label, visible focus and a programmatically exposed state. Switching applies the theme immediately on the current page and preserves the current route. The theme applies to charts and tooltips, dialogs, status messages, and loading, empty and error states. The toggle is the only visual change to the light workspace. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
 
 | Route | Screen |
 | --- | --- |
@@ -108,7 +109,7 @@ The light-mode workspace has a fixed left navigation rail and a main content are
 | `/deals`, `/deals/:id` | Deal table and detail |
 | `/pipeline` | Pipeline board |
 
-`/feasibility` is a development fixture for board interactions. It uses fictional cards held in memory.
+`/feasibility` is a light-mode development fixture for board interactions. It uses fictional cards held in memory.
 
 Create and edit dialogs have explicit Save and Cancel actions. They preserve entered values and show field errors when a save fails. Unsaved changes require confirmation before dismissal from the dialog. Deletion dialogs identify the record and its deletion consequences. Related records and activity items link to their detail pages.
 
@@ -116,7 +117,7 @@ Tables use compact, readable rows, active sort indicators and a final actions co
 
 ### Dashboard composition
 
-The dashboard groups the three headline metrics in one panel and stacks the revenue chart, deal count chart and current pipeline below it. The right column contains follow-ups above recent activity. The pipeline board uses muted columns, white deal cards and colored stage dots. Cards show the deal, organization, main contact, amount, close date and probability. The [selected mockup](mockups/04-selected-direction.html) records the visual reference.
+The dashboard groups the three headline metrics in one panel and stacks the revenue chart, deal count chart and current pipeline below it. The right column contains follow-ups above recent activity. The pipeline board uses muted columns, theme-colored deal card surfaces and colored stage dots. Cards show the deal, organization, main contact, amount, close date and probability. The [selected mockup](mockups/04-selected-direction.html) records the light-mode visual reference.
 
 ```text
 Navigation | Dashboard                                   Add deal
@@ -132,9 +133,9 @@ Detail pages place identity and actions first, then a summary of editable fields
 
 | Token | Value and use |
 | --- | --- |
-| Page | `#F0F4F5` |
-| Panel | White, rounded, no outline |
-| Ink | Midnight `#073B4C` |
+| Page | Light `#F0F4F5`. Dark `#04232E`. |
+| Panel and card surfaces | White in light mode and black in dark mode. Panels are rounded with no outline. |
+| Ink | Midnight `#073B4C` in light mode and Sea Mist `#CDD8DB` in dark mode. |
 | Primary | Sea Green `#06D6A0`, Midnight text |
 | Secondary | Marigold `#FFC145`, Midnight text |
 | Tertiary | Coral `#F78C6B`, Midnight text |
@@ -143,7 +144,7 @@ Detail pages place identity and actions first, then a summary of editable fields
 
 Use Instrument Sans for headings and body, JetBrains Mono for numbers, code and identifiers, and Instrument Serif only for an occasional meaningful accent. Bundle font files and icons locally. No font CDN or remote asset is needed at runtime.
 
-Use Sea Green, Marigold and Coral for the first three chart series or stage accents, then Cerulean and Raspberry. Any sixth stage uses a neutral Midnight treatment with its written label. Color does not replace stage names or status text. Darken Sea Green and Marigold for small text on light backgrounds and verify contrast. Use a restrained spacing scale (4, 8, 12, 16, 24, 32 pixels), 14–16 pixel body text and clear heading hierarchy. Panel rounding may vary with size; avoid repetitive decorative shadows.
+Use Sea Green, Marigold and Coral for the first three chart series or stage accents, then Cerulean and Raspberry. The sixth stage uses a neutral Midnight treatment in light mode and a readable neutral treatment in dark mode, with its written label in both. Color does not replace stage names or status text. Darken Sea Green and Marigold for small text on light backgrounds and lighten them on dark backgrounds. Verify text contrast against the rendered background in each theme, including chart labels, tooltips, dialogs and messages. Centralize color values in theme tokens so components use the same semantic colors across the workspace. Use a restrained spacing scale (4, 8, 12, 16, 24, 32 pixels), 14–16 pixel body text and clear heading hierarchy. Panel rounding may vary with size; avoid repetitive decorative shadows.
 
 No single-edge panel borders or page-top rules. Avoid excessive gradients. Write short sentence-case labels in plain business English, with no jargon, exclamation marks or promotional filler. Money always includes its currency. Late and overdue states combine an alert treatment with explicit text.
 
@@ -210,6 +211,7 @@ Vitest covers frontend unit tests, pytest covers backend tests, and Playwright T
 | Calculations | Known-data checks for month boundaries, zero months, rounding, closed deals with overridden probabilities, due-today versus overdue, and late open deals. |
 | Persistence and reset | Mutations survive reload and process restart; empty existing data stays empty; reset restores the complete sample dataset. |
 | UI and failures | Inspect five sections, detail pages, dialogs, loading/empty/error states, readable charts, visible focus, brand treatment and preserved form input on failure. |
+| Dark mode | Pass `npm run check`. Add an end-to-end test that switches themes and verifies the choice after reload. Review the shared toggle and themed surfaces across the workspace, verify persistence after a browser restart in the same profile, and save Dashboard and Pipeline screenshots in both themes under `docs/changes/dark-mode/`. |
 | Offline | After setup, disable external network access, launch the app and complete the daily workflow with local fonts/assets. |
 
 Before release, run all suites and manually use a real browser as a salesperson: review overdue follow-ups, open a contact, log a call, schedule and complete follow-ups, create/edit linked records, advance and reorder deals, win a deal, verify customer status and dashboard changes, exercise deletion, refresh and restart. Check every screen visually and require no browser console errors. Verify launch/reset instructions on Mac, Linux and Windows before claiming cross-platform support. Record outcomes and remaining limitations in STATUS.md.
