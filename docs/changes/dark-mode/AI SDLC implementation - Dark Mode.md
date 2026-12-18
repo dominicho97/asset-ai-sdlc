@@ -19,3 +19,7 @@ The [product specification diff](../../spec.md) defines the design for the merge
 The navigation rail keeps the keyboard-operable toggle in the same location across workspace routes. The theme applies immediately and persists within the browser profile. The spec keeps device theme matching outside scope and describes the development fixture as light mode.
 
 The design resolves the sixth pipeline stage’s dark-mode treatment with a readable neutral accent and a written label. Contrast review covers rendered text and backgrounds, including chart labels, tooltips, dialogs and messages, using the qualitative requirement from the intent.
+
+## Stage 3 — Build
+
+The [build plan](plan.md) lays out three phases covering the toggle and persistence, brand token application, and verification. It records planned unit and browser tests, screenshot evidence and the existing full-check failures to account for. Implementation is pending.

@@ -34,6 +34,10 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 ### Implementation history
 
+- Added the development workflow under the README title, in order from Anthropic SDLC to Harness Engineering and the dark mode example.
+
+- Added the Stage 3 [dark mode build plan](changes/dark-mode/plan.md), including the phased work and verification criteria.
+
 - Updated the product spec for the dark mode design and recorded Stage 2 in [AI SDLC implementation: Dark Mode](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
 
 - Added the Stage 1 intent record in [AI SDLC implementation: Dark Mode](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
