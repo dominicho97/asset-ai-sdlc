@@ -80,4 +80,35 @@ The [build plan](plan.md) lays out three phases covering the toggle and persiste
 Implement docs/changes/dark-mode/plan.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
 ```
 
-The implementation results, screenshots and passing release check are recorded in [Status](../../STATUS.md#implementation-history).
+## Stage 4 — Testing
+
+### Prompt used
+
+```text
+Run npm run check and fix failures until it passes. Then take the screenshots in the intent's success criteria with Playwright, and show me the output and the screenshots.
+
+Run `npm run check` yourself, open the app and go through the success criteria in the intent.
+```
+
+### Check results
+
+The first Windows run found two blockers. Prettier flagged 37 files checked out with CRLF line endings. The frontend files were normalized to LF, and [Git attributes](../../../frontend/.gitattributes) now keep frontend text files in LF on checkout. Gitleaks traced its only finding to an old local test stash whose sole edit was the flagged comment. The stash was removed with approval, and both Gitleaks scans passed.
+
+The final `npm run check` exited 0. Formatting, lint and type checks passed, and the test suites passed all 113 tests with coverage gates enabled.
+
+| Suite | Tests passed |
+| --- | ---: |
+| Vitest | 42 |
+| pytest | 49 |
+| Playwright | 22 |
+
+### Browser verification and screenshots
+
+After the full check passed, a separate four-test Playwright run opened the app in Chrome. It confirmed the light default, keyboard switching, and persistence after reload and after reopening Chrome with the same profile. It also checked that the feasibility fixture stayed light with dark mode saved.
+
+Playwright captured the Dashboard and Pipeline in both themes at a 1600 × 1100 viewport using the same sample database.
+
+| Screen | Light mode | Dark mode |
+| --- | --- | --- |
+| Dashboard | [Screenshot](dashboard-light.png) | [Screenshot](dashboard-dark.png) |
+| Pipeline | [Screenshot](pipeline-light.png) | [Screenshot](pipeline-dark.png) |
