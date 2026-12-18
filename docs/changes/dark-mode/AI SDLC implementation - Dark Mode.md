@@ -2,6 +2,42 @@
 
 ## Stage 1 — Intent
 
+### Prompt used
+
+```text
+Create docs/changes/dark-mode/intent.md with the text below. Then read it with docs/spec.md and ask me about anything unclear, at most three questions. Update the intent with my answers.
+
+# Intent: dark mode
+
+## Problem
+
+Accountable only has a light mode, and some people prefer a dark screen.
+
+## Proposed outcome
+
+A dark mode with a toggle on every page, across every section.
+
+## Constraints
+
+- Light mode stays the default, and the app remembers the choice.
+- Light mode looks exactly as it does today, apart from the toggle.
+- Colors stay in one place, as tokens, with no scattered overrides.
+- Text in dark mode meets the same contrast rules as spec.md.
+- Charts, dialogs and messages follow the mode too.
+- No new dependencies unless the plan makes the case for one.
+
+## Not in this change
+
+- Following the device's own dark mode setting.
+- A layout for phones.
+
+## Success criteria
+
+1. npm run check passes.
+2. A new end-to-end test proves that the toggle works and is remembered after a reload.
+3. Screenshots of the dashboard and the pipeline in both modes are saved in docs/changes/dark-mode/.
+```
+
 Accountable currently offers light mode. The proposed change gives people a dark theme while keeping light mode as the default.
 
 - Put the theme toggle in the shared navigation rail across all five workspace sections and their detail pages.
@@ -14,6 +50,14 @@ Consistent placement helps people find the toggle across pages. Browser storage 
 
 ## Stage 2 — Design
 
+### Prompt used
+
+```text
+Read docs/changes/dark-mode/intent.md and update docs/spec.md so it describes the product with dark mode, as it will be once this change is merged. Use the brand skill. List any concerns at the top of your reply.
+```
+
+The design instruction also called for resolving the concerns and reviewing the specification diff in VS Code’s Source Control view.
+
 The [product specification diff](../../spec.md) defines the design for the merged product. The dark theme uses the brand’s dark page background, black panels and cards, and Sea Mist text. Shared tokens cover the workspace, charts, dialogs and feedback, with the current light palette retained.
 
 The navigation rail keeps the keyboard-operable toggle in the same location across workspace routes. The theme applies immediately and persists within the browser profile. The spec keeps device theme matching outside scope and describes the development fixture as light mode.
@@ -22,4 +66,18 @@ The design resolves the sixth pipeline stage’s dark-mode treatment with a read
 
 ## Stage 3 — Build
 
-The [build plan](plan.md) lays out three phases covering the toggle and persistence, brand token application, and verification. It records planned unit and browser tests, screenshot evidence and the existing full-check failures to account for. Implementation is pending.
+### Planning prompt used
+
+```text
+Read docs/changes/dark-mode/intent.md and docs/spec.md and write docs/changes/dark-mode/plan.md with four sections: Files that change, Order of work, Risks and Proof. Order the work in phases. Proof lists the unit and end-to-end tests. Don't write any code yet.
+```
+
+The [build plan](plan.md) lays out three phases covering the toggle and persistence, brand token application, and verification. It records planned unit and browser tests, screenshot evidence and the existing full-check failures to account for.
+
+### Implementation prompt used
+
+```text
+Implement docs/changes/dark-mode/plan.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
+```
+
+The implementation results, screenshots and remaining check failures are recorded in [Status](../../STATUS.md#implementation-history).

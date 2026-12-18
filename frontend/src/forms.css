@@ -9,7 +9,7 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 10px 16px;
-  background: #e8eff1;
+  background: var(--control);
   cursor: pointer;
 }
 button:disabled {
@@ -17,12 +17,13 @@ button:disabled {
   cursor: wait;
 }
 .primary {
-  background: #06d6a0;
+  background: var(--primary);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .danger {
-  background: #ef476f;
-  color: white;
+  background: var(--alert);
+  color: var(--on-alert);
 }
 label {
   display: grid;
@@ -33,14 +34,15 @@ label {
 input,
 textarea,
 select {
-  background: white;
-  border: 1px solid #9aafb5;
+  background: var(--surface);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
   padding: 10px 12px;
   width: 100%;
 }
-input:focus-visible {
-  outline: 3px solid #118ab2;
+input:focus-visible,
+[data-theme="dark"] :is(select, textarea):focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .page-heading {
@@ -67,7 +69,7 @@ table {
 th,
 td {
   padding: 16px 10px;
-  border-bottom: 1px solid #e8eff1;
+  border-bottom: 1px solid var(--divider);
 }
 th button {
   padding: 6px 0;
@@ -95,12 +97,12 @@ dialog {
   max-width: 90vw;
   max-height: 90vh;
   overflow: auto;
-  color: #073b4c;
-  background: white;
-  box-shadow: 0 20px 70px #073b4c30;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 20px 70px var(--dialog-shadow);
 }
 dialog::backdrop {
-  background: #073b4c55;
+  background: var(--dialog-backdrop);
 }
 dialog h2 {
   margin-top: 0;
@@ -112,7 +114,7 @@ dialog footer {
 }
 .field-error,
 [role="alert"] {
-  color: #a62345;
+  color: var(--error-ink);
 }
 .field-error {
   font-size: 14px;

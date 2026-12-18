@@ -11,10 +11,85 @@
   src: url("/fonts/instrument-serif.ttf");
 }
 :root {
+  --ink: #073b4c;
+  --page: #f0f4f5;
+  --surface: white;
+  --muted: #516c75;
+  --muted-detail: #52717c;
+  --primary: #06d6a0;
+  --secondary: #ffc145;
+  --tertiary: #f78c6b;
+  --info: #118ab2;
+  --raspberry: #ef476f;
+  --alert: var(--raspberry);
+  --on-accent: #073b4c;
+  --on-alert: white;
+  --nav-active: #d9f7ed;
+  --workspace-dot: #00845f;
+  --focus: #118ab2;
+  --control: #e8eff1;
+  --divider: #e8eff1;
+  --input-border: #9aafb5;
+  --dialog-shadow: #073b4c30;
+  --dialog-backdrop: #073b4c55;
+  --error-ink: #a62345;
+  --pipeline-column: #e4ecef;
+  --neutral-stage: #073b4c;
+  --late-surface: #ffedf1;
+  --late-ink: #8e2141;
+  --info-panel: #0b789c;
+  --on-info-panel: white;
+  --positive-ink: #007b59;
+  --task-border: #8da3aa;
+  --task-hover: #ddf6ee;
+  --chart-grid: #e1e9eb;
+  --chart-tick: #666;
+  --chart-axis: #666;
+  --chart-area: #e2faf2;
+  --chart-line: #007b59;
+  --chart-tooltip-border: #ccc;
+  --chart-bar-tooltip-ink: #795300;
+  --chart-cursor: #ccc;
+  --chart-bar-cursor: #ccc;
+  color-scheme: light;
   font-family: Instrument, sans-serif;
-  color: #073b4c;
-  background: #f0f4f5;
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
+}
+:root:has([data-theme="dark"]) {
+  --ink: #cdd8db;
+  --page: #04232e;
+  --surface: #000;
+  --muted: #aebfc4;
+  --muted-detail: #aebfc4;
+  --alert: #a62345;
+  --nav-active: #174638;
+  --workspace-dot: #06d6a0;
+  --focus: #66d7fc;
+  --control: #203b45;
+  --divider: #304951;
+  --input-border: #6a858e;
+  --dialog-shadow: #0009;
+  --dialog-backdrop: #000a;
+  --error-ink: #ff96af;
+  --pipeline-column: #153540;
+  --neutral-stage: #aebfc4;
+  --late-surface: #4a1f2c;
+  --late-ink: #ffabc0;
+  --positive-ink: #76ebc3;
+  --task-border: #78949d;
+  --task-hover: #174638;
+  --chart-grid: #304951;
+  --chart-tick: #aebfc4;
+  --chart-axis: #78949d;
+  --chart-area: #102f26;
+  --chart-line: #76ebc3;
+  --chart-tooltip-border: #78949d;
+  --chart-bar-tooltip-ink: var(--secondary);
+  --chart-cursor: #78949d;
+  --chart-bar-cursor: #203b45;
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -27,7 +102,7 @@ a {
 }
 aside {
   width: 185px;
-  background: white;
+  background: var(--surface);
   position: fixed;
   inset: 0 auto 0 0;
   padding: 30px 18px;
@@ -47,7 +122,8 @@ aside {
   width: 27px;
   height: 29px;
   border-radius: 8px;
-  background: #06d6a0;
+  background: var(--primary);
+  color: var(--on-accent);
   margin-bottom: 2px;
 }
 nav {
@@ -64,7 +140,7 @@ nav a {
   border-radius: 10px;
 }
 nav a:hover {
-  background: #d9f7ed;
+  background: var(--nav-active);
 }
 .nav-icon {
   width: 14px;
@@ -73,7 +149,14 @@ nav a:hover {
 aside > small {
   margin-top: auto;
   padding: 14px;
-  color: #516c75;
+  color: var(--muted);
+}
+aside > button {
+  align-self: stretch;
+  text-align: left;
+}
+aside > button[aria-pressed="true"] {
+  background: var(--nav-active);
 }
 aside > small::before {
   content: "";
@@ -81,7 +164,7 @@ aside > small::before {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #00845f;
+  background: var(--workspace-dot);
   margin-right: 7px;
 }
 main {
@@ -99,12 +182,12 @@ h2 {
   font-size: 20px;
 }
 section {
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
   padding: 24px;
 }
 .eyebrow {
-  color: #52717c;
+  color: var(--muted-detail);
 }
 .board {
   display: flex;
@@ -139,7 +222,7 @@ section {
 }
 .column article {
   border-radius: 12px;
-  background: white;
+  background: var(--surface);
   padding: 16px;
   margin: 14px 0;
   box-shadow: 0 3px 8px #073b4c08;
@@ -152,15 +235,15 @@ section {
   border: 0;
   font: 600 19px Instrument;
   cursor: grab;
-  color: #073b4c;
+  color: var(--ink);
 }
 .column p {
   font-size: 14px;
-  color: #52717c;
+  color: var(--muted-detail);
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #118ab2;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 output {

@@ -34,6 +34,14 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 ### Implementation history
 
+- Added the original intent, design, build-plan and implementation prompts to the [dark-mode stage record](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
+
+- Implemented the shared dark-mode toggle. The workspace defaults to light and restores the saved selection before rendering. Chrome verified keyboard activation, direct routes, reloads and reopening the same browser profile. The feasibility fixture stayed light with a saved dark selection.
+
+- Reviewed Dashboard, Pipeline, record lists and details, edit dialogs, chart tooltips, and empty and API-error feedback in Chrome. The light Pipeline and three edit dialogs matched their baseline outside the rail pixel for pixel. The light Dashboard matched the baseline layout and chart styling, with ordering differences among tied sample records. The light Deals won tooltip uses a darker gold for readability. Sampled dark-mode contrast ratios ranged from 6.8:1 for muted pipeline text to 14.4:1 for panel text. The paired captures use the same seeded database at 1600 × 1100. [Dashboard light](changes/dark-mode/dashboard-light.png), [Dashboard dark](changes/dark-mode/dashboard-dark.png), [Pipeline light](changes/dark-mode/pipeline-light.png), [Pipeline dark](changes/dark-mode/pipeline-dark.png).
+
+- On Windows, the final root test run invoked by `npm run check` passed 42 Vitest, 49 pytest and 22 Playwright tests with the coverage gates enabled. The initial standalone `npm test` run missed three visual cases because their titles changed after discovery. Lint, type checks, Ruff formatting and the Gitleaks working-tree scan passed. The full check exited 1 because Prettier flagged 37 existing CRLF files and Gitleaks reported the existing history finding. Prettier passed with `--end-of-line auto`.
+
 - Added the development workflow under the README title, in order from Anthropic SDLC to Harness Engineering and the dark mode example.
 
 - Added the Stage 3 [dark mode build plan](changes/dark-mode/plan.md), including the phased work and verification criteria.

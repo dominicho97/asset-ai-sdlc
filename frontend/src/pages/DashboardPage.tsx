@@ -52,6 +52,16 @@ function monthName(value: string, full = false) {
   }).format(new Date(value + "-01T00:00:00Z"));
 }
 
+const chartAxis = {
+  stroke: "var(--chart-axis)",
+  tick: { fill: "var(--chart-tick)" },
+  tickLine: false,
+};
+const tooltipStyle = {
+  backgroundColor: "var(--surface)",
+  borderColor: "var(--chart-tooltip-border)",
+};
+
 function Charts({ months }: { months: Month[] }) {
   const revenue = months
     .map((row) => monthName(row.month, true) + " " + money(row.won_value_cents))
@@ -79,19 +89,21 @@ function Charts({ months }: { months: Month[] }) {
               data={months}
               margin={{ top: 12, right: 14, bottom: 0, left: 5 }}
             >
-              <CartesianGrid vertical={false} stroke="#e1e9eb" />
+              <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
               <XAxis
                 dataKey="month"
                 tickFormatter={monthNameTick}
-                tickLine={false}
+                {...chartAxis}
               />
               <YAxis
                 width={93}
                 tickFormatter={moneyTick}
-                tickLine={false}
+                {...chartAxis}
                 axisLine={false}
               />
               <Tooltip
+                contentStyle={tooltipStyle}
+                cursor={{ stroke: "var(--chart-cursor)" }}
                 formatter={(_value, _name, item) =>
                   money(item.payload.won_value_cents)
                 }
@@ -99,7 +111,7 @@ function Charts({ months }: { months: Month[] }) {
               />
               <Area
                 dataKey={revenuePlotValue}
-                fill="#e2faf2"
+                fill="var(--chart-area)"
                 stroke="none"
                 tooltipType="none"
                 isAnimationActive={false}
@@ -107,9 +119,14 @@ function Charts({ months }: { months: Month[] }) {
               <Line
                 dataKey={revenuePlotValue}
                 name="Revenue won"
-                stroke="#007b59"
+                stroke="var(--chart-line)"
                 strokeWidth={3}
-                dot={{ fill: "#06d6a0", stroke: "#fff", strokeWidth: 2, r: 5 }}
+                dot={{
+                  fill: "var(--primary)",
+                  stroke: "var(--surface)",
+                  strokeWidth: 2,
+                  r: 5,
+                }}
                 isAnimationActive={false}
               />
             </ComposedChart>
@@ -134,22 +151,28 @@ function Charts({ months }: { months: Month[] }) {
               <XAxis
                 dataKey="month"
                 tickFormatter={monthNameTick}
-                tickLine={false}
+                {...chartAxis}
                 interval={0}
               />
               <YAxis
                 width={23}
                 allowDecimals={false}
-                tickLine={false}
+                {...chartAxis}
                 axisLine={false}
               />
               <Tooltip
+                contentStyle={tooltipStyle}
+                itemStyle={{ color: "var(--chart-bar-tooltip-ink)" }}
+                cursor={{
+                  fill: "var(--chart-bar-cursor)",
+                  stroke: "var(--chart-cursor)",
+                }}
                 labelFormatter={(value) => monthName(String(value), true)}
               />
               <Bar
                 dataKey="won_count"
                 name="Deals won"
-                fill="#ffc145"
+                fill="var(--secondary)"
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
               />
