@@ -80,4 +80,4 @@ The [build plan](plan.md) lays out three phases covering the toggle and persiste
 Implement docs/changes/dark-mode/plan.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
 ```
 
-The implementation results, screenshots and remaining check failures are recorded in [Status](../../STATUS.md#implementation-history).
+The implementation results, screenshots and passing release check are recorded in [Status](../../STATUS.md#implementation-history).

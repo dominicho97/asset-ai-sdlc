@@ -34,6 +34,8 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 ### Implementation history
 
+- The Windows dark-mode release check exited 0 with 42 Vitest, 49 pytest and 22 Playwright tests passing. Frontend Git attributes keep checked-out text in LF, which resolves the Prettier failure. Both Gitleaks scans passed after the approved removal of the local test stash that contained the only finding. A separate four-test Playwright run then verified keyboard switching, reload and browser restart, and refreshed all four reference screenshots.
+
 - Added the original intent, design, build-plan and implementation prompts to the [dark-mode stage record](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md).
 
 - Implemented the shared dark-mode toggle. The workspace defaults to light and restores the saved selection before rendering. Chrome verified keyboard activation, direct routes, reloads and reopening the same browser profile. The feasibility fixture stayed light with a saved dark selection.
