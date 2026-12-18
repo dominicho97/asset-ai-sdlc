@@ -11,6 +11,10 @@ Prerequisites: Node.js 24 or later, Python 3.12 managed through uv, and Google C
 
 Daily Python execution uses `uv run --offline --no-sync`; installation is separate. The default database is `data/accountable.sqlite3`, resolved from the repository root. `ACCOUNTABLE_DB_PATH` supports an absolute override. Test mode refuses the default demo path. Runtime data and reports are ignored by Git.
 
+## Ideas for later
+
+Add one observation per line after trying the app in light and dark mode.
+
 ## Implementation and verification
 
 Codex project subagents provide branch review and browser-based UI checks. The reviewer follows the review policy with read-only instructions. The UI checker uses Playwright MCP and saves screenshots under the ignored `.playwright-mcp/` directory. Both inherit the session model because Sonnet is unavailable in this Codex session.
@@ -34,7 +38,9 @@ At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes
 
 ### Implementation history
 
-- Stage 6 resolved the dark-mode review findings by documenting the light tooltip contrast exception and restoring the course README. The harness review added guidance to run root checks one at a time per checkout after two runs showed interference from concurrent verification. The Windows root check passed all 113 tests and both Gitleaks scans. [Dark-mode deployment record](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md#stage-6--deployment).
+- Stage 6 documented the light tooltip contrast exception and retained the updated course README with its development stages, prompts and link to the dark-mode worked example. The harness review added guidance to run root checks one at a time per checkout after two runs showed interference from concurrent verification. The Windows root check passed all 113 tests and both Gitleaks scans. [Course guide](../README.md) · [Dark-mode deployment record](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md#stage-6--deployment).
+
+- After restoring the newer README introduction and adding the harness prompt, the full check passed static checks, Gitleaks, pytest and all 22 Playwright tests. Two Vitest scenarios timed out on that run. With `CI=1` to enable the existing worker limit, `npm test -- --unit` passed all 42 Vitest and 49 pytest tests.
 
 - Documented the Stage 4 testing prompt, check fixes, release results and Playwright evidence in the [dark-mode stage record](changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md#stage-4--testing).
 

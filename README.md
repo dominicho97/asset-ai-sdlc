@@ -1,8 +1,12 @@
 # asset-ai-sdlc
 
-## Harness Engineering
+Accountable is a local sales CRM and an example of developing a product with an AI-assisted software development lifecycle.
 
-See [Harness Engineering](docs/harness-engineering.md) for the Windows Gitleaks setup, the documentation refactor prompt, and the coding standards workflow.
+## Development workflow
+
+1. Start with the [Anthropic SDLC](#anthropic-sdlc) for the stages from intent through deployment and maintenance.
+2. Use the [Harness Engineering guide](docs/harness-engineering.md) for coding standards, checks, hooks and improvements to the development workflow.
+3. Follow the [Dark Mode worked example](docs/changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md) for prompts and outcomes from intent through deployment.
 
 ## Codex development setup
 
@@ -192,7 +196,7 @@ Start the application, use Playwright to compare it with our chosen mockup, and 
 
 We captured the mockup and the app before and after the changes at 1280 × 720 and 1600 × 1100. The comparison led to updates to the sidebar, dashboard metrics, revenue chart, follow-up panel, and pipeline cards. Local captures are in `.cache/mockup-review/`. On Windows, the final run passed 11 Vitest tests, 48 pytest tests, and 20 Playwright scenarios. See [docs/STATUS.md](docs/STATUS.md) for verification details.
 
-### Deploy and maintain stage
+### Deploy stage
 
 For future work, read [the current product spec](docs/spec.md) first. Each branch keeps its own intent and plan under `docs/changes/<branch name>/`. The [MVP intent](docs/changes/mvp/intent.md) and [MVP plan](docs/changes/mvp/plan.md) are historical records.
 
@@ -219,3 +223,19 @@ repository root and record the results in docs/STATUS.md.
 ```
 
 The review led to fixes for lost cents in large totals, case-insensitive search for accented names, and the startup error when `uv` is missing from PATH. The production build and all 80 tests passed after the fixes. [Review findings and verification](docs/STATUS.md#findings-from-the-review-of-main)
+
+After the review fixes and before merging, review what the checks and review caught and improve the development workflow. The dark-mode example records the review fixes and the resulting change to the test guidance. [Harness improvement guide](docs/IMPROVE.md) · [Dark-mode deployment](docs/changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md#stage-6--deployment)
+
+```text
+Follow docs/IMPROVE.md for this change. Leave the commits to me.
+```
+
+### Maintain
+
+Start the app and try it in both modes. Then use this prompt with your own notes.
+
+```text
+Here's what I noticed using the app: [your notes]. Add these to docs/STATUS.md under Ideas for later, one line each.
+```
+
+Record these observations as future ideas. [Ideas for later](docs/STATUS.md#ideas-for-later)

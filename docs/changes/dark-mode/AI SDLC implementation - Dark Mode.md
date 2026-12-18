@@ -121,7 +121,7 @@ Playwright captured the Dashboard and Pipeline in both themes at a 1600 × 1100 
 Review this branch against main with docs/REVIEW.md. Report only, skip style.
 ```
 
-The review compared `darkmode` with `main` and found two discrepancies. The Dashboard’s Deals won tooltip deliberately darkened its light-mode text for readability, so the spec, intent and plan now record that exception. The opening of the course README was restored to match `main`. [Review policy](../../REVIEW.md) · [Technical guide](../../TECH_STACK.md)
+The review compared `darkmode` with `main` and found two discrepancies. The Dashboard’s Deals won tooltip deliberately darkened its light-mode text for readability, so the spec, intent and plan now record that exception. The README initially went back to the version on `main` during the review fixes. The course guide keeps the newer development workflow, the stage prompts and the link to this worked example. The technical guide now reflects that purpose. [Review policy](../../REVIEW.md) · [Course guide](../../../README.md) · [Technical guide](../../TECH_STACK.md)
 
 ### Harness improvement
 
@@ -136,3 +136,13 @@ The repository previously recorded Vitest timeouts during a concurrent browser r
 ### Deployment verification
 
 The root `npm run check` exited 0 on Windows. Formatting, lint, type checks and both Gitleaks scans passed. The root `npm test` run within that check passed 42 Vitest, 49 pytest and 22 Playwright tests.
+
+## Stage 7 — Maintain
+
+Start the app and try it in both modes. Then use this prompt with your own notes.
+
+```text
+Here's what I noticed using the app: [your notes]. Add these to docs/STATUS.md under Ideas for later, one line each.
+```
+
+Record these observations as future ideas. [Ideas for later](../../STATUS.md#ideas-for-later)
