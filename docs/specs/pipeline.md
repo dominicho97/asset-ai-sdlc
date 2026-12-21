@@ -14,7 +14,7 @@
 | --- | --- |
 | `/pipeline` | Pipeline board |
 
-`/feasibility` is a light-mode development fixture for board interactions. It uses fictional cards held in memory.
+`/feasibility` is a signed-in, light-mode development fixture for board interactions. It uses fictional cards held in memory.
 
 ## Board interactions
 

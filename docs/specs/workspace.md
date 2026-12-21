@@ -6,12 +6,20 @@
 
 | ID | Requirement |
 | --- | --- |
-| FR-01 | Launch at the dashboard with sample data on a new database. All five sections are reachable through persistent navigation. |
-| FR-16 | Switch between light and dark mode from the shared navigation rail on all five workspace sections and their detail routes. Default to light and restore the selected theme after reloads and browser restarts in the same profile. |
+| FR-01 | After sign-in, launch at the dashboard unless opening a workspace deep link. A new database has sample data. All five sections are reachable through persistent navigation. |
+| FR-16 | Choose Light, Dark or System from the user menu on all five workspace sections and their detail routes. Default to Light and restore the selected option after reloads and browser restarts in the same profile. |
 
 ## Shell and navigation
 
-The workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. The rail includes a keyboard-operable dark mode toggle with an accessible label, visible focus and a programmatically exposed state. Switching applies the theme immediately on the current page and preserves the current route. The theme applies to charts and tooltips, dialogs, status messages, and loading, empty and error states. Light mode preserves the existing design apart from the toggle and darker tooltip text on the Dashboard’s Deals won chart for readability. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
+The workspace has a fixed left navigation rail and a main content area, designed for desktop viewports from 1280 × 720 upward. A shared top bar contains [workspace search](records.md#workspace-search) and the user menu, opened from a button showing the signed-in user's initials. Page-level actions sit beside the page title. The six-column board scrolls horizontally within its own region when needed. Detail routes support direct URLs and browser refresh.
+
+## User menu and theme
+
+Use the person's display name where available and email as the fallback. Derive initials from the display name or the email's local part. Give the initials button the accessible label **User menu**.
+
+The menu offers **Light**, **Dark**, **System** and **Sign out**. Expose the selected theme to assistive technology. The theme applies immediately without changing the route, including on charts, tooltips, dialogs, status messages and loading, empty and error states. Preserve the darker tooltip text on the Dashboard’s Deals won chart in Light. System follows the device preference and responds when it changes. Store the choice in the browser profile and apply it on the sign-in screen too.
+
+The top bar fits within the existing shell. Use the shared typography, theme colors and rounded panel surfaces for the search results and menu. Both controls support keyboard navigation, visible focus and Escape to close and return focus to their trigger or input.
 
 ## Brand tokens
 
@@ -43,4 +51,4 @@ Loading, saving, empty, not-found and API-unavailable states are designed for ev
 | Area | Required evidence |
 | --- | --- |
 | UI and failures | Inspect five sections, detail pages, dialogs, loading/empty/error states, readable charts, visible focus, brand treatment and preserved form input on failure. |
-| Dark mode | Pass `npm run check`. Add an end-to-end test that switches themes and verifies the choice after reload. Review the shared toggle and themed surfaces across the workspace, verify persistence after a browser restart in the same profile, and save Dashboard and Pipeline screenshots in both themes under `docs/changes/dark-mode/`. |
+| User menu and theme | Pass `npm run check`. Verify keyboard operation, sign-out, Light and Dark, System reacting to device changes, and persistence after reload and browser restart in the same profile. Review the sign-in screen, search, user menu and workspace surfaces in both themes. |

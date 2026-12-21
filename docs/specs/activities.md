@@ -19,6 +19,7 @@
 
 - A deal-linked activity or stage event also appears in its current main contact's timeline. Direct contact activities remain contact-only. Each event appears once in dashboard recent activity. Changing a main contact changes where the deal's history is surfaced; the deal remains its source.
 - Follow-ups can be completed from the dashboard or the source timeline. The timeline also allows reopening a completed follow-up. Removing the due date removes the follow-up.
+- User activity entries in timelines and dashboard recent activity show who added them. Completing or reopening a follow-up updates the activity's last editor. See [attribution](records.md#attribution).
 
 ## API
 

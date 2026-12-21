@@ -17,6 +17,8 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+The [product specification](spec.md) now describes the intended multi-user release. The design covers shared sign-in, attribution, workspace search, the user menu and theme, and Render deployment with isolated offline tests. The design is documented ahead of implementation.
+
 The [product specification index](spec.md) links to nine product-area files. Agent and review instructions now direct readers to the areas affected by the current change. All 16 functional requirements and the local links were verified. Both `npm test` and `npm run check` passed.
 
 The [multi-user intent](changes/multi-user/intent.md) defines shared sign-in, workspace search, record attribution and the user menu. Attribution and readiness endpoint details are pending the intent interview. The baseline passed `npm test` and `npm run check` with 42 Vitest, 49 pytest and 22 Playwright tests.
