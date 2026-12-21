@@ -4,7 +4,7 @@ example GTM-pipeline dashboard
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the current product and is the baseline for future changes.
+Read `docs/spec.md` first for the product overview and index. Then read only the files in `docs/specs/` that the current change touches. Keep the overview and any affected area files up to date in the same change.
 
 Each change has a folder at `docs/changes/<branch name>/` containing its `intent.md` and `plan.md`. Read only the current change's folder. If there is no folder for the current change, start from the product spec.
 

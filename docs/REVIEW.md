@@ -8,8 +8,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches the spec and change plan**. Check `docs/spec.md` and the current change's `plan.md` when one exists.
-- Flag code that implements behavior `docs/spec.md` does not describe.
+- **Matches the spec and change plan**. Start with `docs/spec.md`, then check the affected area files in `docs/specs/` and the current change's `plan.md` when one exists.
+- Flag behavior the applicable spec files do not describe and any affected spec files that the change leaves out of date.
 - Check changes against [docs/STANDARDS.md](STANDARDS.md) and flag violations.
 
 ## Important

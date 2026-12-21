@@ -17,6 +17,12 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+The [product specification index](spec.md) links to nine product-area files. Agent and review instructions now direct readers to the areas affected by the current change. All 16 functional requirements and the local links were verified. Both `npm test` and `npm run check` passed.
+
+The [multi-user intent](changes/multi-user/intent.md) defines shared sign-in, workspace search, record attribution and the user menu. Attribution and readiness endpoint details are pending the intent interview. The baseline passed `npm test` and `npm run check` with 42 Vitest, 49 pytest and 22 Playwright tests.
+
+The [multi-user Supabase guide](changes/multi-user/multi-user-supabase.md) records the spec-splitting prompt and outcome, the project setup, connection checks, and read-only Codex MCP configuration. Supabase Auth passed and sign-ups were off. Postgres password authentication and MCP login still need verification.
+
 Codex project subagents provide branch review and browser-based UI checks. The reviewer follows the review policy with read-only instructions. The UI checker uses Playwright MCP and saves screenshots under the ignored `.playwright-mcp/` directory. Both inherit the session model because Sonnet is unavailable in this Codex session.
 
 At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes and before merge. AGENTS.md links to that step, and the [Harness Engineering guide](harness-engineering.md#improve-the-harness-at-deploy) explains how to turn recurring mistakes into checks or guidance.
