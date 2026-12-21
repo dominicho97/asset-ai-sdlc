@@ -7,6 +7,7 @@ Accountable is a local sales CRM and an example of developing a product with an 
 1. Start with the [Anthropic SDLC](#anthropic-sdlc) for the stages from intent through deployment and maintenance.
 2. Use the [Harness Engineering guide](docs/harness-engineering.md) for coding standards, checks, hooks and improvements to the development workflow.
 3. Follow the [Dark Mode worked example](docs/changes/dark-mode/AI%20SDLC%20implementation%20-%20Dark%20Mode.md) for prompts and outcomes from intent through deployment.
+4. Use the [Subagents guide](docs/subagents.md) to set up and run the branch reviewer and browser-based UI checker.
 
 ## Codex development setup
 

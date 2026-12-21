@@ -21,6 +21,12 @@ Codex project subagents provide branch review and browser-based UI checks. The r
 
 At Deploy, [IMPROVE.md](IMPROVE.md) guides the harness review after review fixes and before merge. AGENTS.md links to that step, and the [Harness Engineering guide](harness-engineering.md#improve-the-harness-at-deploy) explains how to turn recurring mistakes into checks or guidance.
 
+The [Subagents guide](subagents.md) records the setup and smoke-test prompts, current model availability, and verification history.
+
+The [README development workflow](../README.md#development-workflow) links to the Subagents guide as its fourth step.
+
+The Dashboard and Pipeline smoke review captured both pages through Playwright MCP after the UI agent did not return a report. The reviewer found no Important issues in Stage 6 commit `e17d1ac`. Both app services stopped after the review. [Review prompt and outcome](subagents.md#dashboard-and-pipeline-review)
+
 ### Git and Codex hooks
 
 - The pre-commit jobs launch Node directly to avoid Git Bash's Windows npm launcher. Disposable Windows commits verified formatting and staged-secret rejection with a deliberately broken npm shim on PATH.
@@ -175,4 +181,8 @@ The Validate workflow now runs the full suite on Windows and Ubuntu. The hosted 
 
 The workflow YAML parsed and its Windows and Ubuntu matrix was verified locally. On Windows with CI enabled, `npm.cmd run check` exited 0 with all 103 tests passing.
 
-The [CI workflow](../.github/workflows/ci.yml) runs one Ubuntu `check` job on pushes to any branch. It scans Git history and the checkout with Gitleaks before setting up Node and uv, then runs the full check with the runner's Google Chrome. It uploads the Playwright report if the job fails and the report exists. Validate runs its Windows and Ubuntu matrix for fork pull requests and manual dispatches. The [Harness Engineering guide](harness-engineering.md#github-actions-quality-gate) records the configuration, original prompt, and local verification.
+The [CI workflow](../.github/workflows/ci.yml) runs one Ubuntu `check` job on pushes to any branch. It scans Git history and the checkout with Gitleaks before setting up Node and uv, then runs `npm run check:quick`. Playwright remains part of the full local `npm run check` and the separate Validate matrix for fork pull requests and manual dispatches. The [Harness Engineering guide](harness-engineering.md#github-actions-quality-gate) records the configuration and original prompt.
+
+The local quick check ran 34 Vitest and 49 pytest tests without invoking Playwright. Both Gitleaks scans passed. The command exited nonzero because six frontend files use CRLF in the Windows checkout and LF in Git. Prettier passed with `--end-of-line auto`.
+
+The full local check also ran and passed all 20 Playwright tests. It reported the same checkout line-ending warnings.
