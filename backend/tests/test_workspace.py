@@ -1,15 +1,19 @@
+from shutil import copyfile
+
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.config import DEMO_PATH, database_path
-from backend.app.main import app
+from backend.tests.fixture_app import TEST_HEADERS, fixture_app
 
 
-def test_health_and_lock_release(tmp_path, monkeypatch):
-    monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "test.sqlite3"))
+def test_health_and_lock_release(tmp_path, monkeypatch, seed_template):
+    path = tmp_path / "test.sqlite3"
+    copyfile(seed_template, path)
+    monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(path))
     monkeypatch.setenv("ACCOUNTABLE_TEST", "1")
     for _ in range(2):
-        with TestClient(app) as client:
+        with TestClient(fixture_app(path), headers=TEST_HEADERS) as client:
             assert client.get("/api/health").json() == {"status": "ok"}
 
 

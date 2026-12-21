@@ -11,7 +11,7 @@ interface BaseEvent {
   occurred_at: string;
   source: Source;
 }
-export interface Activity extends BaseEvent {
+export interface Activity extends BaseEvent, Attribution {
   kind: "activity";
   type: ActivityType;
   description: string;
@@ -24,3 +24,4 @@ export interface StageEvent extends BaseEvent {
   to_stage: Stage;
 }
 export type TimelineEvent = Activity | StageEvent;
+import type { Attribution } from "./lib/contracts";

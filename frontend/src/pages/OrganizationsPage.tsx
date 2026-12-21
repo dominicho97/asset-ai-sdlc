@@ -85,6 +85,8 @@ export function OrganizationsPage() {
       <section>
         <Link to="/organizations">All organizations</Link>
         <dl>
+          <dt>Added by</dt>
+          <dd>{record.creator_label}</dd>
           {["website", "industry", "notes"].map((field) => (
             <div key={field}>
               <dt>{field[0].toUpperCase() + field.slice(1)}</dt>

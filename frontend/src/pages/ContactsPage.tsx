@@ -95,6 +95,8 @@ export function ContactsPage() {
       <section>
         <Link to="/contacts">All contacts</Link>
         <dl>
+          <dt>Added by</dt>
+          <dd>{record.creator_label}</dd>
           {["email", "phone", "job_title", "status"].map((field) => (
             <div key={field}>
               <dt>{field.replace("_", " ")}</dt>

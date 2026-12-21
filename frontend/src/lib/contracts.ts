@@ -1,4 +1,10 @@
-export interface Organization {
+export interface Attribution {
+  creator_label?: string;
+  created_by?: string;
+  updated_by?: string;
+}
+
+export interface Organization extends Attribution {
   id: string;
   name: string;
   website: string | null;
@@ -9,7 +15,7 @@ export interface Organization {
   contacts?: { id: string; name: string }[];
   deals?: { id: string; name: string }[];
 }
-export interface Contact {
+export interface Contact extends Attribution {
   id: string;
   name: string;
   status: "lead" | "qualified" | "customer";

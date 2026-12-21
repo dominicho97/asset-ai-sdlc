@@ -42,5 +42,10 @@ export async function ready(url, child) {
     child.off('error', recordError);
   }
 }
-export function backend(port, env={}) {return start('uv',['run','--offline','--no-sync','python','-m','uvicorn','backend.app.main:app','--host','127.0.0.1','--port',String(port)],env);}
+export function backend(port, env={}) {
+  const entrypoint = env.ACCOUNTABLE_TEST === '1'
+    ? ['backend.tests.fixture_app:launch', '--factory']
+    : ['backend.app.main:app'];
+  return start('uv',['run','--offline','--no-sync','python','-m','uvicorn',...entrypoint,'--host','127.0.0.1','--port',String(port)],env);
+}
 export function frontend(port, api) {return start(process.execPath,['node_modules/vite/bin/vite.js','frontend','--host','127.0.0.1','--port',String(port),'--strictPort'],{ACCOUNTABLE_API_URL:api});}

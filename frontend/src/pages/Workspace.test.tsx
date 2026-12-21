@@ -104,34 +104,58 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function mountRecordList({ path, Page, item }: (typeof records)[number]) {
+  const fetch = mockApi((url) => {
+    if (url.pathname === "/api/" + path && !url.searchParams.get("q"))
+      return Response.json({ items: [item], total: 1 });
+    return empty();
+  });
+  mount(<Page />);
+  return fetch;
+}
+
+test.each(records)("$title list sorts by name", async (record) => {
+  const fetch = mountRecordList(record);
+  const { title, item } = record;
+  expect(screen.getByRole("heading", { name: title })).toBeVisible();
+  expect(await screen.findByRole("link", { name: item.name })).toBeVisible();
+  click(/^Name/);
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(([url]) => url.includes("direction=desc")),
+    ).toBe(true),
+  );
+});
+
 test.each(records)(
-  "$title list sorts, searches and opens add and edit dialogs",
-  async ({ path, title, singular, Page, item }) => {
-    const fetch = mockApi((url) => {
-      if (url.pathname === "/api/" + path)
-        return url.searchParams.get("q")
-          ? empty()
-          : Response.json({ items: [item], total: 1 });
-      return empty();
-    });
-    mount(<Page />);
-    expect(screen.getByRole("heading", { name: title })).toBeVisible();
-    expect(await screen.findByRole("link", { name: item.name })).toBeVisible();
-    click(/^Name/);
-    await waitFor(() =>
-      expect(
-        fetch.mock.calls.some(([url]) => url.includes("direction=desc")),
-      ).toBe(true),
-    );
-    click("Edit");
-    expect(screen.getByRole("dialog")).toHaveTextContent("Edit " + singular);
-    click("Cancel");
+  "$title list searches and clears the query",
+  async (record) => {
+    mountRecordList(record);
+    await screen.findByRole("link", { name: record.item.name });
     fireEvent.change(screen.getByRole("searchbox"), {
       target: { value: "absent" },
     });
     expect(await screen.findByText(/No matching/)).toBeVisible();
     click(/Clear/);
+    expect(
+      await screen.findByRole("link", { name: record.item.name }),
+    ).toBeVisible();
+  },
+);
+
+test.each(records)(
+  "$title list opens add and edit dialogs",
+  async ({ path, singular, Page, item }) => {
+    mockApi((url) =>
+      url.pathname === "/api/" + path
+        ? Response.json({ items: [item], total: 1 })
+        : empty(),
+    );
+    mount(<Page />);
     expect(await screen.findByRole("link", { name: item.name })).toBeVisible();
+    click("Edit");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Edit " + singular);
+    click("Cancel");
     click("Add " + singular);
     expect(screen.getByRole("dialog")).toHaveTextContent("Add " + singular);
   },
@@ -287,7 +311,7 @@ test("pipeline restores a rejected move and retries it", async () => {
   await waitFor(() => expect(screen.getByLabelText(label)).toHaveValue("won"));
 });
 
-test("timeline updates, edits, and deletes an activity while keeping stage history", async () => {
+function timelineFixture(fail = false) {
   const occurred_at = "2026-12-10T12:00:00Z";
   const source = { resource: "deals", id: deal.id, name: deal.name } as const;
   const event: StageEvent = {
@@ -308,7 +332,6 @@ test("timeline updates, edits, and deletes an activity while keeping stage histo
     follow_up_date: "2026-12-11",
     completed_at: null,
   };
-  let fail = true;
   mockApi((url, init) => {
     if (url.pathname.endsWith("/timeline"))
       return Response.json({ items: activity ? [event, activity] : [event] });
@@ -328,10 +351,17 @@ test("timeline updates, edits, and deletes an activity while keeping stage histo
     return Response.json({});
   });
   mount(<Timeline resource="deals" id={deal.id} />);
+  return () => {
+    fail = false;
+  };
+}
+
+test("timeline retries completion and reopens a follow-up", async () => {
+  const recover = timelineFixture(true);
   expect(await screen.findByText("New to Qualified")).toBeVisible();
   click("Complete follow-up");
   expect(await screen.findByRole("alert")).toBeVisible();
-  fail = false;
+  recover();
   click("Complete follow-up");
   expect(
     await screen.findByRole("button", { name: "Reopen follow-up" }),
@@ -340,6 +370,11 @@ test("timeline updates, edits, and deletes an activity while keeping stage histo
   expect(
     await screen.findByRole("button", { name: "Complete follow-up" }),
   ).toBeVisible();
+});
+
+test("timeline edits and deletes an activity while keeping stage history", async () => {
+  timelineFixture();
+  expect(await screen.findByText("New to Qualified")).toBeVisible();
   click("Log activity");
   click("Cancel");
   click("Edit activity");

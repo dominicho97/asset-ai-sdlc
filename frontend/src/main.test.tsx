@@ -1,6 +1,28 @@
-import { act, cleanup, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
+
+vi.mock("./pages/DashboardPage", () => ({ DashboardPage: () => null }));
+vi.mock("./pages/PipelinePage", () => ({ PipelinePage: () => null }));
+vi.mock("./pages/DealsPage", () => ({ DealsPage: () => null }));
+vi.mock("./pages/ContactsPage", () => ({ ContactsPage: () => null }));
+vi.mock("./pages/OrganizationsPage", () => ({ OrganizationsPage: () => null }));
+
+vi.mock("./auth/session", () => {
+  const state = {
+    loading: false,
+    error: "",
+    session: {
+      user: { id: "alex", email: "alex@example.test", user_metadata: {} },
+    },
+  };
+  return {
+    subscribe: () => () => {},
+    getSessionState: () => state,
+    initializeSession: async () => {},
+    signOut: async () => "",
+    accessToken: () => undefined,
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -8,35 +30,38 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("starts the workspace, switches themes without storage and keeps the fixture light", async () => {
+let teardown: () => void;
+beforeAll(async () => {
   vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
     throw new DOMException("Storage is unavailable", "SecurityError");
   });
-  const user = userEvent.setup();
   const root = document.createElement("div");
   root.id = "root";
   document.body.append(root);
   window.history.replaceState(null, "", "/unknown");
   const { unmount } = await import("./main");
+  await screen.findByRole("navigation");
+  teardown = () => {
+    act(unmount);
+    root.remove();
+  };
+});
+
+test("starts the workspace, switches themes without storage and keeps the fixture light", async () => {
   try {
-    expect(await screen.findByRole("navigation")).toHaveTextContent(
-      "Organizations",
-    );
-    const toggle = screen.getByRole("button", {
-      name: "Dark mode",
-      pressed: false,
-    });
+    expect(screen.getByRole("navigation")).toHaveTextContent("Organizations");
+    const toggle = screen.getByRole("button", { name: "User menu" });
     expect(toggle.closest("[data-theme]")).toHaveAttribute(
       "data-theme",
       "light",
     );
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Dark" }));
     expect(toggle.closest("[data-theme]")).toHaveAttribute(
       "data-theme",
       "dark",
     );
-    await user.click(
+    fireEvent.click(
       screen.getByRole("link", { name: "Open board feasibility check" }),
     );
     expect(
@@ -51,7 +76,6 @@ test("starts the workspace, switches themes without storage and keeps the fixtur
       '"New":["A","B","C"]',
     );
   } finally {
-    act(unmount);
-    root.remove();
+    teardown();
   }
 }, 20000);

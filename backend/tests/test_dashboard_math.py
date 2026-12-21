@@ -1,7 +1,10 @@
+from backend.app.database import deals
+
+
 def test_dashboard_money_rounds_once_and_groups_current_wins(client, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_TEST_TODAY", "2027-01-10")
-    for deal in client.get("/api/deals").json()["items"]:
-        assert client.delete("/api/deals/" + deal["id"]).status_code == 204
+    with client.app.state.engine.begin() as conn:
+        conn.execute(deals.delete())
     org = client.get("/api/organizations").json()["items"][0]
     contact = client.get("/api/contacts").json()["items"][0]
 

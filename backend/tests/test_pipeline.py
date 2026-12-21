@@ -1,3 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+
+from backend.app.database import deals
+
+
 def test_insert_reorder_conflict_and_rollback(client):
     def board():
         return client.get("/api/pipeline").json()
@@ -12,9 +17,8 @@ def test_insert_reorder_conflict_and_rollback(client):
             },
         )
 
-    for column in board()["columns"]:
-        for deal in column["deals"]:
-            assert client.delete("/api/deals/" + deal["id"]).status_code == 204
+    with client.app.state.engine.begin() as conn:
+        conn.execute(deals.delete())
     org = client.get("/api/organizations").json()["items"][0]
     contact = client.get("/api/contacts").json()["items"][0]
     ids = []
@@ -96,3 +100,24 @@ def test_failure_after_stage_write_rolls_back_promotion_history_and_revision(
     assert (
         client.get("/api/contacts/" + person["id"]).json()["item"]["status"] == "lead"
     )
+
+
+def test_competing_moves_commit_only_one_board_revision(client):
+    board = client.get("/api/pipeline").json()
+    cards = board["columns"][0]["deals"]
+    assert len(cards) >= 2
+
+    def move(card):
+        return client.post(
+            f"/api/deals/{card['id']}/move",
+            json={
+                "stage": "qualified",
+                "insertion_index": 0,
+                "expected_revision": board["revision"],
+            },
+        ).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        statuses = sorted(pool.map(move, cards[:2]))
+    assert statuses == [200, 409]
+    assert client.get("/api/pipeline").json()["revision"] == board["revision"] + 1

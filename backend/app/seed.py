@@ -1,8 +1,9 @@
+import os
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import uuid4
 
 from filelock import FileLock, Timeout
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 
 from backend.app import clock
 from backend.app.config import database_path
@@ -11,8 +12,10 @@ from backend.app.database import (
     activities,
     contacts,
     deals,
+    migrate_postgres,
     open_database,
     organizations,
+    postgres_engine,
     settings,
 )
 from backend.app.services import activities as activity_service
@@ -177,7 +180,41 @@ def seed(conn):
     conn.execute(settings.insert().values(key="initialized", value=1))
 
 
+def replace_sample_data(conn):
+    for table in (activities, deals, contacts, organizations):
+        conn.execute(delete(table))
+    conn.execute(delete(settings).where(settings.c.key == "initialized"))
+    seed(conn)
+    conn.execute(
+        settings.update()
+        .where(settings.c.key == "revision")
+        .values(value=settings.c.value + 1)
+    )
+
+
+def reset_postgres():
+    url = os.environ.get("ACCOUNTABLE_RESET_DATABASE_URL", "")
+    if not url.startswith(("postgresql://", "postgres://", "postgresql+psycopg://")):
+        raise RuntimeError(
+            "Explicitly set ACCOUNTABLE_RESET_DATABASE_URL to the development Postgres database"
+        )
+    engine = postgres_engine(url)
+    try:
+        with engine.begin() as conn:
+            if not conn.scalar(text("SELECT pg_try_advisory_xact_lock(19430502)")):
+                raise RuntimeError(
+                    "Database is in use. Stop Accountable before resetting."
+                )
+            migrate_postgres(conn)
+            replace_sample_data(conn)
+    finally:
+        engine.dispose()
+
+
 def reset():
+    if os.environ.get("ACCOUNTABLE_TEST") != "1":
+        reset_postgres()
+        return
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -185,19 +222,7 @@ def reset():
             engine = open_database(path)
             try:
                 with engine.begin() as conn:
-                    conn.execute(delete(activities))
-                    conn.execute(delete(deals))
-                    conn.execute(delete(contacts))
-                    conn.execute(delete(organizations))
-                    conn.execute(
-                        delete(settings).where(settings.c.key == "initialized")
-                    )
-                    seed(conn)
-                    conn.execute(
-                        settings.update()
-                        .where(settings.c.key == "revision")
-                        .values(value=settings.c.value + 1)
-                    )
+                    replace_sample_data(conn)
             finally:
                 engine.dispose()
     except Timeout as exc:

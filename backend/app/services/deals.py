@@ -3,6 +3,7 @@ from uuid import uuid4
 from sqlalchemy import func, select
 
 from backend.app import clock
+from backend.app.auth import SAMPLE_ACTOR
 from backend.app.database import contacts, deals, organizations, settings, stage_events
 from backend.app.errors import Problem
 
@@ -76,7 +77,9 @@ def set_order(conn, ids):
         conn.execute(deals.update().where(deals.c.id == id).values(position=position))
 
 
-def save(conn, changes, current=None, position=None, *, timestamp=None):
+def save(
+    conn, changes, current=None, position=None, *, timestamp=None, actor=SAMPLE_ACTOR
+):
     changes = dict(changes)
     fields = {}
     for field, table in (
@@ -98,6 +101,7 @@ def save(conn, changes, current=None, position=None, *, timestamp=None):
     id = current["id"] if current else str(uuid4())
     now = timestamp or clock.now()
     changes.update(stage=stage, updated_at=now)
+    changes.update(actor.attribution(new=current is None))
     if transition or (not current and "probability" not in changes):
         changes["probability"] = DEFAULTS[stage]
 
@@ -145,7 +149,7 @@ def save(conn, changes, current=None, position=None, *, timestamp=None):
             conn.execute(
                 contacts.update()
                 .where(contacts.c.id == contact)
-                .values(status="customer", updated_at=now)
+                .values(status="customer", updated_at=now, **actor.attribution())
             )
     return get(conn, id)
 

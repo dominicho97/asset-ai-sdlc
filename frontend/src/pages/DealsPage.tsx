@@ -74,6 +74,8 @@ export function DealsPage() {
       <section>
         <Link to="/deals">All deals</Link>
         <dl>
+          <dt>Added by</dt>
+          <dd>{item.creator_label}</dd>
           <dt>Organization</dt>
           <dd>{organization(item)}</dd>
           <dt>Main contact</dt>

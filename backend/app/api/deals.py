@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query, Request, Response
-from sqlalchemy import String, func, or_
+from sqlalchemy import String, func
 
 from backend.app.contracts import Deal, DealPatch
-from backend.app.database import contacts, deals, organizations
+from backend.app.database import contacts, deals, matches_text, organizations
 from backend.app.errors import Problem
 from backend.app.services import activities
 from backend.app.services import deals as service
@@ -39,17 +39,7 @@ def listing(
             {"sort": "Invalid sort field"},
         )
     statement = service.projection
-    if q.strip():
-        statement = statement.where(
-            or_(
-                *(
-                    func.casefold(column).contains(
-                        q.strip().casefold(), autoescape=True
-                    )
-                    for column in (deals.c.name, organizations.c.name, contacts.c.name)
-                )
-            )
-        )
+    query = q.strip().casefold()
     column = columns[sort]
     if isinstance(column.type, String):
         column = func.lower(column)
@@ -57,7 +47,13 @@ def listing(
         column.desc() if direction == "desc" else column.asc(), deals.c.id
     )
     with request.app.state.engine.connect() as conn:
-        items = [service.summarize(row) for row in conn.execute(statement).mappings()]
+        items = [
+            service.summarize(row)
+            for row in conn.execute(statement).mappings()
+            if matches_text(
+                row, query, ("name", "organization_name", "main_contact_name")
+            )
+        ]
     return {"items": items, "total": len(items)}
 
 
@@ -66,7 +62,11 @@ def create(body: Deal, request: Request):
     with request.app.state.engine.begin() as conn:
         service.increment_revision(conn)
         return {
-            "item": service.save(conn, body.model_dump(mode="json", exclude_unset=True))
+            "item": service.save(
+                conn,
+                body.model_dump(mode="json", exclude_unset=True),
+                actor=request.state.actor,
+            )
         }
 
 
@@ -85,6 +85,7 @@ def update(id: str, body: DealPatch, request: Request):
                 conn,
                 body.model_dump(mode="json", exclude_unset=True),
                 service.get(conn, id),
+                actor=request.state.actor,
             )
         }
 

@@ -27,5 +27,10 @@ def board(request: Request):
 def move(id: str, body: Move, request: Request):
     with request.app.state.engine.begin() as conn:
         return pipeline.move(
-            conn, id, body.stage, body.insertion_index, body.expected_revision
+            conn,
+            id,
+            body.stage,
+            body.insertion_index,
+            body.expected_revision,
+            actor=request.state.actor,
         )

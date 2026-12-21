@@ -1,6 +1,6 @@
 # asset-ai-sdlc
 
-Accountable is a local sales CRM and an example of developing a product with an AI-assisted software development lifecycle.
+Accountable is a shared sales CRM and an example of developing a product with an AI-assisted software development lifecycle. See the [multi-user setup guide](docs/changes/multi-user/multi-user-supabase.md) for running it with Supabase or starting the offline UI fixture.
 
 ## Development workflow
 

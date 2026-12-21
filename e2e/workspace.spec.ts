@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { test, expect, pickUpWithKeyboard } from './fixtures/services';
+import { test, expect, pickUpWithKeyboard, fixtureHeaders } from './fixtures/services';
 
 async function openBoard(page: Page, url: string) {
   await page.goto(`${url}/feasibility`);
@@ -54,7 +54,7 @@ test('local smoke, cold-cache assets and owned backend restart', async ({ page, 
   await page.goto(services.url);
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   await services.restart();
-  expect((await page.request.get(`${services.url}/api/health`)).ok()).toBeTruthy();
+  expect((await page.request.get(`${services.url}/api/health`, {headers:fixtureHeaders})).ok()).toBeTruthy();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Current pipeline' })).toBeVisible();
 });

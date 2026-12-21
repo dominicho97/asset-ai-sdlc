@@ -5,11 +5,12 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": process.env.ACCOUNTABLE_API_URL || "http://127.0.0.1:8000",
+      "/auth": process.env.ACCOUNTABLE_API_URL || "http://127.0.0.1:8000",
     },
   },
   test: {
-    // Keep jsdom and coverage workers from exhausting hosted runners during startup.
-    maxWorkers: process.env.CI ? 2 : undefined,
+    // Keep jsdom and coverage workers from competing on slower machines.
+    maxWorkers: 1,
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.*", "src/test/**"],

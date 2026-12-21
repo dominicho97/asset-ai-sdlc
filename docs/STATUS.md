@@ -4,12 +4,13 @@ The [product specification](spec.md) describes the current Accountable applicati
 
 Prerequisites: Node.js 24 or later, Python 3.12 managed through uv, and Google Chrome. Initial setup requires internet: `npm install`, `uv sync --locked`, and, if Chrome is absent, `npx playwright install chrome`. On Windows PowerShell with script execution disabled, use `npm.cmd` / `npx.cmd`.
 
-- `npm run dev`: start both localhost services; open http://127.0.0.1:5173. Ctrl+C stops the owned service trees. Ports already in use cause a clear failure.
-- `npm run seed`: stop the app first, then explicitly replace the current dataset with fictional examples. Reset refuses while the app holds its database lock.
+- `npm run dev`: start Vite and FastAPI against the configured Supabase project. Open http://127.0.0.1:5173. Ctrl+C stops both services.
+- `npm run dev:fixture`: start the isolated SQLite and Auth fixture for offline UI review.
+- `npm run seed`: with the app stopped, replace the data in the development database explicitly named by `ACCOUNTABLE_RESET_DATABASE_URL`.
 - `npm test`: runs non-watch Vitest, pytest through uv, and isolated Playwright tests in Chrome. It continues through every suite after a failure, exits nonzero if any suite fails, and checks that tests leave the demo database unchanged. Tests use their own services.
-- `npm run build`: TypeScript compilation and production frontend build.
+- `npm run build` and `npm start`: compile the frontend and run the built app through FastAPI at http://127.0.0.1:8000.
 
-Daily Python execution uses `uv run --offline --no-sync`; installation is separate. The default database is `data/accountable.sqlite3`, resolved from the repository root. `ACCOUNTABLE_DB_PATH` supports an absolute override. Test mode refuses the default demo path. Runtime data and reports are ignored by Git.
+Daily Python execution uses `uv run --offline --no-sync`; installation is separate. The application uses Supabase Postgres and Auth. The test and UI fixtures use disposable SQLite paths. Runtime data and reports are ignored by Git. [Multi-user setup guide](changes/multi-user/multi-user-supabase.md)
 
 ## Ideas for later
 
@@ -17,15 +18,17 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+Implemented multi-user sign-in, Postgres startup migrations and attribution, workspace search, the initials menu, and the isolated test and UI fixtures. The Render blueprint serves the built app and API through one FastAPI service. The full check passed with inert Supabase settings and ran 61 Vitest, 62 pytest and 26 Playwright tests. Live account sign-in and the deployed Render smoke test are pending. [Implementation and setup](changes/multi-user/multi-user-supabase.md)
+
 The [multi-user build plan](changes/multi-user/plan.md) assigns file ownership and orders sign-in and database work before search and the user menu. It records unit, browser and release proof for the implementation.
 
 The [product specification](spec.md) now describes the intended multi-user release. The design covers shared sign-in, attribution, workspace search, the user menu and theme, and Render deployment with isolated offline tests. The design is documented ahead of implementation.
 
 The [product specification index](spec.md) links to nine product-area files. Agent and review instructions now direct readers to the areas affected by the current change. All 16 functional requirements and the local links were verified. Both `npm test` and `npm run check` passed.
 
-The [multi-user intent](changes/multi-user/intent.md) defines shared sign-in, workspace search, record attribution and the user menu. Attribution and readiness endpoint details are pending the intent interview. The baseline passed `npm test` and `npm run check` with 42 Vitest, 49 pytest and 22 Playwright tests.
+The [multi-user intent](changes/multi-user/intent.md) defines shared sign-in, workspace search, record attribution and the user menu. The pre-implementation baseline passed `npm test` and `npm run check` with 42 Vitest, 49 pytest and 22 Playwright tests.
 
-The [multi-user Supabase guide](changes/multi-user/multi-user-supabase.md) records the spec-splitting prompt and outcome, the project setup, connection checks, and read-only Codex MCP configuration. Supabase Auth passed and sign-ups were off. Postgres password authentication and MCP login still need verification.
+The [multi-user Supabase guide](changes/multi-user/multi-user-supabase.md) records setup, verification and deployment instructions. The built app started against development Supabase Postgres. Read-only MCP confirmed the migration, initialization marker and row-level security.
 
 Codex project subagents provide branch review and browser-based UI checks. The reviewer follows the review policy with read-only instructions. The UI checker uses Playwright MCP and saves screenshots under the ignored `.playwright-mcp/` directory. Both inherit the session model because Sonnet is unavailable in this Codex session.
 

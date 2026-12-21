@@ -36,11 +36,15 @@ The requested commit title was absent from local history. The reviewer compared 
 
 The push workflow uses `npm run check:quick` to skip automated browser tests. Run `npm run check` locally for the full suite. UI checks through the `ui-check` subagent are a separate browser review. [CI guide](harness-engineering.md#github-actions-quality-gate)
 
+For multi-user UI review, start `npm run dev:fixture` from the root and give ui-check `http://127.0.0.1:5173`, email `alex@example.test` and password `fixture-only`. The app uses a temporary SQLite database and a local Auth adapter. Stop it after the review. [Fixture instructions](changes/multi-user/multi-user-supabase.md#isolated-checks)
+
 ```text
 Change .github/workflows/ci.yml to run npm run check:quick instead of npm run check, so that CI leaves out the end-to-end tests. Take out any step that only the end-to-end tests need, and update the docs that describe CI. Leave the commits to me.
 ```
 
 ## Change record
+
+- Verified the multi-user fixture through Playwright MCP. The UI checker signed in with fictional credentials, reviewed the workspace and record detail screens, and saved 23 screenshots under `.playwright-mcp/`. [Multi-user verification](changes/multi-user/multi-user-supabase.md#implementation-verification)
 
 - Switched push CI to the quick check and removed its Playwright report upload. Local verification ran 83 tests without Playwright in the quick check and passed all 20 browser tests in the full check. [Verification details](STATUS.md#quality-checks)
 

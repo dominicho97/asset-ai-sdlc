@@ -1,6 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { FollowUps, type FollowUp } from "./FollowUps";
@@ -42,13 +47,12 @@ test("shows follow-up status and source and allows an explicit retry", async () 
     "href",
     "/contacts/person#timeline",
   );
-  const user = userEvent.setup();
   const complete = screen.getByRole("button", {
     name: "Complete Confirm renewal",
   });
-  await user.click(complete);
+  fireEvent.click(complete);
   expect(await screen.findByRole("alert")).toHaveTextContent("Try again");
-  await user.click(complete);
-  expect(send).toHaveBeenCalledTimes(2);
+  fireEvent.click(complete);
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
   expect(send.mock.calls[1][1].body).toBe('{"completed":true}');
 });

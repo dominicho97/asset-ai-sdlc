@@ -23,7 +23,7 @@ export interface Summary {
   id: string;
   name: string;
 }
-export interface Deal extends Summary {
+export interface Deal extends Summary, Attribution {
   organization_id: string;
   organization_name: string;
   main_contact_id: string;
@@ -36,3 +36,4 @@ export interface Deal extends Summary {
   late: boolean;
   position: number;
 }
+import type { Attribution } from "./lib/contracts";

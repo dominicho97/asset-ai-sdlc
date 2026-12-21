@@ -4,6 +4,7 @@ from uuid import uuid4
 from sqlalchemy import or_, select
 
 from backend.app import clock
+from backend.app.auth import SAMPLE_ACTOR
 from backend.app.database import activities, contacts, deals
 from backend.app.errors import Problem
 from backend.app.services import deals as deal_service
@@ -41,7 +42,7 @@ def validate(field, message):
     return Problem(422, "validation", "Check the highlighted fields", {field: message})
 
 
-def save(conn, body, current=None):
+def save(conn, body, current=None, *, actor=SAMPLE_ACTOR):
     changes = body.model_dump(exclude_unset=True)
     now = clock.now()
     occurred = changes.get("occurred_at")
@@ -53,6 +54,7 @@ def save(conn, body, current=None):
     if due is not None:
         changes["follow_up_date"] = due.isoformat()
     changes["updated_at"] = now
+    changes.update(actor.attribution(new=current is None))
 
     if current is None:
         for field, table in (("contact_id", contacts), ("deal_id", deals)):

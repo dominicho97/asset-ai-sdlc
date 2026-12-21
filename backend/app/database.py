@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    BigInteger,
     Column,
     ForeignKey,
     Index,
@@ -12,14 +13,25 @@ from sqlalchemy import (
     inspect,
     select,
 )
+from sqlalchemy.engine import make_url
 
 metadata = MetaData()
 settings = Table(
     "app_metadata",
     metadata,
     Column("key", String, primary_key=True),
-    Column("value", Integer, nullable=False),
+    Column("value", BigInteger, nullable=False),
 )
+
+
+def attribution_columns():
+    return (
+        Column("created_by", String, nullable=False, server_default="sample-data"),
+        Column("updated_by", String, nullable=False, server_default="sample-data"),
+        Column("creator_label", String, nullable=False, server_default="Sample data"),
+    )
+
+
 organizations = Table(
     "organizations",
     metadata,
@@ -30,6 +42,7 @@ organizations = Table(
     Column("notes", Text),
     Column("created_at", String, nullable=False),
     Column("updated_at", String, nullable=False),
+    *attribution_columns(),
 )
 contacts = Table(
     "contacts",
@@ -43,6 +56,7 @@ contacts = Table(
     Column("organization_id", ForeignKey("organizations.id")),
     Column("created_at", String, nullable=False),
     Column("updated_at", String, nullable=False),
+    *attribution_columns(),
 )
 
 
@@ -55,7 +69,7 @@ deals = Table(
         "organization_id", ForeignKey("organizations.id"), nullable=False, index=True
     ),
     Column("main_contact_id", ForeignKey("contacts.id"), nullable=False, index=True),
-    Column("value_cents", Integer, nullable=False),
+    Column("value_cents", BigInteger, nullable=False),
     Column("stage", String, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("expected_close_date", String, nullable=False),
@@ -63,6 +77,7 @@ deals = Table(
     Column("position", Integer, nullable=False),
     Column("created_at", String, nullable=False),
     Column("updated_at", String, nullable=False),
+    *attribution_columns(),
     Index("ix_deals_stage_position", "stage", "position"),
 )
 stage_events = Table(
@@ -94,6 +109,7 @@ activities = Table(
     Column("completed_at", String),
     Column("created_at", String, nullable=False),
     Column("updated_at", String, nullable=False),
+    *attribution_columns(),
 )
 
 
@@ -109,7 +125,10 @@ def open_database(path):
         import sqlite3
 
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
-        connection.create_function("casefold", 1, casefold, deterministic=True)
+        # All SQLite databases are disposable fixtures.
+        connection.autocommit = True
+        connection.execute("PRAGMA synchronous = OFF")
+        connection.autocommit = False
 
     with engine.begin() as conn:
         version = (
@@ -123,7 +142,8 @@ def open_database(path):
             raise RuntimeError(
                 "Unsupported database schema. Restore a compatible backup or use the matching application version; data was not reset."
             )
-        metadata.create_all(conn)
+        if version != 4:
+            metadata.create_all(conn)
         if version is None:
             conn.execute(
                 settings.insert(),
@@ -149,5 +169,32 @@ def open_database(path):
     return engine
 
 
-def casefold(value: str | None) -> str | None:
-    return value.casefold() if value is not None else None
+def matches_text(row, query, fields):
+    return not query or any(query in (row[field] or "").casefold() for field in fields)
+
+
+def postgres_engine(database_url):
+    url = make_url(database_url).set(drivername="postgresql+psycopg")
+    if "sslmode" not in url.query:
+        url = url.update_query_dict({"sslmode": "require"})
+    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 10})
+
+
+def migrate_postgres(conn):
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import text
+
+    from backend.app.config import ROOT
+    from backend.app.seed import seed
+
+    # Serialize migrations and initial seeding across overlapping deployments.
+    conn.execute(text("SELECT pg_advisory_xact_lock(19430501)"))
+    config = Config(str(ROOT / "alembic.ini"))
+    config.attributes["connection"] = conn
+    command.upgrade(config, "head")
+    initialized = conn.scalar(
+        select(settings.c.value).where(settings.c.key == "initialized")
+    )
+    if initialized is None:
+        seed(conn)

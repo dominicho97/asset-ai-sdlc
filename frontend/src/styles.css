@@ -146,31 +146,17 @@ nav a:hover {
   width: 14px;
   text-align: center;
 }
-aside > small {
-  margin-top: auto;
-  padding: 14px;
-  color: var(--muted);
-}
-aside > button {
-  align-self: stretch;
-  text-align: left;
-}
-aside > button[aria-pressed="true"] {
-  background: var(--nav-active);
-}
-aside > small::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--workspace-dot);
-  margin-right: 7px;
-}
 main {
   margin-left: 185px;
   padding: 32px;
   min-width: 0;
+}
+.workspace-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 h1 {
   font-size: 38px;

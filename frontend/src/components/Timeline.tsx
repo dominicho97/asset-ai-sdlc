@@ -19,6 +19,9 @@ export function EventContent({ event }: { event: TimelineEvent }) {
           ? title(event.from_stage) + " to " + title(event.to_stage)
           : event.description}
       </p>
+      {event.kind === "activity" && event.creator_label && (
+        <p>Added by {event.creator_label}</p>
+      )}
       <Link
         to={"/" + event.source.resource + "/" + event.source.id + "#timeline"}
       >

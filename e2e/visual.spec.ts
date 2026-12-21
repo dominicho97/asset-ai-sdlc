@@ -15,7 +15,8 @@ for (const { width, height, themes } of [
     for (const theme of themes) {
       if (theme === "dark") {
         await nav.getByRole("link", { name: "Dashboard" }).click();
-        await page.getByRole("button", { name: "Dark mode" }).click();
+        await page.getByRole("button", { name: "User menu" }).click();
+        await page.getByRole("menuitemradio", { name: "Dark" }).click();
       }
       await expect(
         page.getByRole("heading", { name: "Current pipeline" }),

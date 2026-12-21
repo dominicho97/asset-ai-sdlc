@@ -1,0 +1,42 @@
+.user-menu {
+  position: relative;
+}
+
+.user-menu-trigger {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: var(--nav-active);
+  font-weight: 750;
+}
+
+.user-menu-panel,
+.user-menu-error {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 6px) 0 auto auto;
+  width: 168px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 18%);
+  padding: 8px;
+}
+
+.user-menu-panel {
+  display: grid;
+  gap: 2px;
+}
+
+.user-menu-panel button {
+  text-align: left;
+  background: transparent;
+}
+
+.user-menu-panel button:hover,
+.user-menu-panel button[aria-checked="true"] {
+  background: var(--nav-active);
+}
+
+.user-menu-error {
+  color: var(--error-ink);
+}

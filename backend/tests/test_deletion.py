@@ -1,7 +1,6 @@
 from sqlalchemy import select
 
 from backend.app.database import stage_events
-from backend.app.main import app
 
 
 def test_deal_blocks_related_deletion_and_cascades_history(client):
@@ -39,7 +38,7 @@ def test_deal_blocks_related_deletion_and_cascades_history(client):
         client.get(f"/api/contacts/{person['id']}").json()["item"]["status"]
         == "customer"
     )
-    with app.state.engine.connect() as conn:
+    with client.app.state.engine.connect() as conn:
         assert (
             conn.scalar(
                 select(stage_events.c.id).where(stage_events.c.deal_id == deal["id"])

@@ -19,7 +19,11 @@ def money_totals(cards, *, include_expected=True):
 
 
 def board(conn):
-    revision = conn.scalar(select(settings.c.value).where(settings.c.key == "revision"))
+    revision = conn.scalar(
+        select(settings.c.value)
+        .where(settings.c.key == "revision")
+        .with_for_update(read=True)
+    )
     grouped = {stage: [] for stage in service.DEFAULTS}
     for row in conn.execute(
         service.projection.order_by(deals.c.position, deals.c.id)
@@ -47,7 +51,7 @@ def board(conn):
     }
 
 
-def move(conn, id, stage, index, revision):
+def move(conn, id, stage, index, revision, *, actor):
     service.increment_revision(conn, revision)
     current = service.get(conn, id)
     source = current["stage"]
@@ -60,8 +64,8 @@ def move(conn, id, stage, index, revision):
             {"insertion_index": "Position is outside the column"},
         )
     target_ids.insert(index, id)
+    service.save(conn, {"stage": stage}, current, position=index, actor=actor)
     if stage != source:
-        service.save(conn, {"stage": stage}, current, position=index)
         service.set_order(conn, service.ordered_ids(conn, source))
     service.set_order(conn, target_ids)
     return board(conn)

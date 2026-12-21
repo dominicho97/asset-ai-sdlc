@@ -1,4 +1,4 @@
-import {test, expect} from './fixtures/services';
+import {test, expect, fixtureHeaders} from './fixtures/services';
 
 test('dashboard publishes local metrics and updates after a win, reopen and follow-up completion',async({page,services})=>{
   const us = (cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100);
@@ -6,7 +6,7 @@ test('dashboard publishes local metrics and updates after a win, reopen and foll
   await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible();
   const figure=page.getByRole('figure',{name:/Revenue won by month/});
   await expect(figure).toHaveAttribute('aria-label',/July 2026.*December 2026/);
-  const metrics=(await (await page.request.get(services.url+'/api/dashboard')).json()).metrics;
+  const metrics=(await (await page.request.get(services.url+'/api/dashboard', {headers:fixtureHeaders})).json()).metrics;
   const won=page.locator('.dashboard-metrics section').filter({hasText:'Won this month'});
   await expect(won).toContainText(us(metrics.won_this_month_cents));
   await page.getByRole('link',{name:'Pipeline',exact:true}).click();

@@ -1,13 +1,12 @@
 import { afterEach, it, expect, vi } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ContactForm } from "./ContactForm";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-it("permits standalone contacts and prevents overlapping submissions", async () => {
+it("permits standalone contacts and prevents overlapping submissions", () => {
   const saved = vi.fn();
   const fetch = vi.fn((path: string, options?: RequestInit) =>
     options?.method === "POST"
@@ -20,10 +19,13 @@ it("permits standalone contacts and prevents overlapping submissions", async () 
       <ContactForm onClose={() => {}} onSaved={saved} />
     </QueryClientProvider>,
   );
-  const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Name (required)"), "Standalone");
+  fireEvent.change(screen.getByLabelText("Name (required)"), {
+    target: { value: "Standalone" },
+  });
   expect(screen.getByLabelText("Organization")).toHaveValue("");
-  await user.dblClick(screen.getByRole("button", { name: "Save contact" }));
+  const submit = screen.getByRole("button", { name: "Save contact" });
+  fireEvent.click(submit);
+  fireEvent.click(submit);
   expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
   expect(
     fetch.mock.calls.filter((call) => call[1]?.method === "POST"),

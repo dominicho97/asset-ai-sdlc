@@ -1,4 +1,4 @@
-import {test, expect, pickUpWithKeyboard} from './fixtures/services';
+import {test, expect, fixtureHeaders, pickUpWithKeyboard} from './fixtures/services';
 
 test('move via controls, preserve the order after restart and recover a stale board', async ({page,services})=>{
   await page.goto(services.url+'/pipeline');
@@ -18,9 +18,9 @@ test('move via controls, preserve the order after restart and recover a stale bo
   await services.restart();
   await page.reload();
   await expect(stage('Qualified').getByRole('article').nth(order.length-2)).toContainText('Process review');
-  const response=await page.request.get(services.url+'/api/deals?q=Process+review');
+  const response=await page.request.get(services.url+'/api/deals?q=Process+review', {headers:fixtureHeaders});
   const {items:[deal]}=await response.json();
-  await page.request.patch(services.url+'/api/deals/'+deal.id,{data:{probability:42}});
+  await page.request.patch(services.url+'/api/deals/'+deal.id,{headers:fixtureHeaders,data:{probability:42}});
   services.expectedErrors.push({path:'/api/deals/'+deal.id+'/move',status:409});
   await move.selectOption('proposal');
   await expect(page.getByRole('alert')).toContainText('Review the current order');
@@ -39,24 +39,24 @@ test('refetch a committed move whose response was lost',async({page,services})=>
     expect(response.ok()).toBeTruthy();
     await route.fulfill({status:503,body:'Response lost'});
   });
-  const result=await page.request.get(services.url+'/api/deals?q=Process+review');
+  const result=await page.request.get(services.url+'/api/deals?q=Process+review', {headers:fixtureHeaders});
   const {items:[deal]}=await result.json();
   services.expectedErrors.push({path:'/api/deals/'+deal.id+'/move',status:503});
   await page.getByLabel('Stage for Process review',{exact:true}).selectOption('qualified');
   await expect(page.getByRole('alert')).toContainText('The board is up to date');
   await expect(page.getByRole('region',{name:'Qualified',exact:true}).getByRole('link',{name:'Process review'})).toBeVisible();
   expect(moves).toBe(1);
-  const timeline=await page.request.get(services.url+'/api/deals/'+deal.id+'/timeline');
+  const timeline=await page.request.get(services.url+'/api/deals/'+deal.id+'/timeline', {headers:fixtureHeaders});
   const {items}=await timeline.json();
   expect(items.filter((event:{kind:string;to_stage?:string})=>event.kind==='stage' && event.to_stage==='qualified')).toHaveLength(1);
 });
 
 test('drag within a stage and across stages, including an empty stage',async({page,services})=>{
   for (const stage of ['proposal','negotiation']) {
-    const result=await page.request.get(services.url+'/api/pipeline');
+    const result=await page.request.get(services.url+'/api/pipeline', {headers:fixtureHeaders});
     const {columns}=await result.json();
     for (const deal of columns.find((col:{stage:string})=>col.stage===stage).deals) {
-      expect((await page.request.delete(services.url+'/api/deals/'+deal.id)).ok()).toBeTruthy();
+      expect((await page.request.delete(services.url+'/api/deals/'+deal.id, {headers:fixtureHeaders})).ok()).toBeTruthy();
     }
   }
   await page.setViewportSize({width:1600,height:1100});

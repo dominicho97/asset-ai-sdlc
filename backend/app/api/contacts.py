@@ -3,10 +3,10 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Query, Request, Response
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, select
 
 from backend.app.contracts import Contact, ContactPatch
-from backend.app.database import contacts, deals, organizations
+from backend.app.database import contacts, deals, matches_text, organizations
 from backend.app.errors import Problem
 from backend.app.services import activities
 from backend.app.services import deals as deal_service
@@ -73,21 +73,7 @@ def listing(
             {"sort": "Invalid sort field"},
         )
     statement = projection
-    if q.strip():
-        statement = statement.where(
-            or_(
-                *(
-                    func.casefold(column).contains(
-                        q.strip().casefold(), autoescape=True
-                    )
-                    for column in (
-                        contacts.c.name,
-                        contacts.c.email,
-                        organizations.c.name,
-                    )
-                )
-            )
-        )
+    query = q.strip().casefold()
     if status:
         statement = statement.where(contacts.c.status == status)
     column = func.lower(columns[sort])
@@ -95,7 +81,11 @@ def listing(
         column.desc() if direction == "desc" else column.asc(), contacts.c.id.asc()
     )
     with request.app.state.engine.connect() as conn:
-        items = [dict(row) for row in conn.execute(statement).mappings()]
+        items = [
+            dict(row)
+            for row in conn.execute(statement).mappings()
+            if matches_text(row, query, ("name", "email", "organization_name"))
+        ]
     return {"items": items, "total": len(items)}
 
 
@@ -104,6 +94,7 @@ def create(body: Contact, request: Request):
     now = datetime.now(UTC).isoformat()
     item = {
         **body.model_dump(),
+        **request.state.actor.attribution(new=True),
         "id": str(uuid4()),
         "created_at": now,
         "updated_at": now,
@@ -134,7 +125,11 @@ def update(id: str, body: ContactPatch, request: Request):
         conn.execute(
             contacts.update()
             .where(contacts.c.id == id)
-            .values(**changes, updated_at=datetime.now(UTC).isoformat())
+            .values(
+                **changes,
+                **request.state.actor.attribution(),
+                updated_at=datetime.now(UTC).isoformat(),
+            )
         )
         return {"item": record(conn, id)}
 

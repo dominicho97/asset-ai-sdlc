@@ -2,10 +2,10 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, Query, Request, Response
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, select
 
 from backend.app.contracts import Organization, OrganizationPatch
-from backend.app.database import contacts, deals, organizations
+from backend.app.database import contacts, deals, matches_text, organizations
 from backend.app.errors import Problem
 from backend.app.services import deals as deal_service
 
@@ -38,23 +38,17 @@ def listing(
             {"sort": "Invalid sort field"},
         )
     statement = select(organizations)
-    if q.strip():
-        statement = statement.where(
-            or_(
-                *(
-                    func.casefold(organizations.c[field]).contains(
-                        q.strip().casefold(), autoescape=True
-                    )
-                    for field in ("name", "website", "industry")
-                )
-            )
-        )
+    query = q.strip().casefold()
     column = func.lower(organizations.c[sort])
     statement = statement.order_by(
         column.desc() if direction == "desc" else column.asc(), organizations.c.id.asc()
     )
     with request.app.state.engine.connect() as conn:
-        items = [dict(row) for row in conn.execute(statement).mappings()]
+        items = [
+            dict(row)
+            for row in conn.execute(statement).mappings()
+            if matches_text(row, query, ("name", "website", "industry"))
+        ]
     return {"items": items, "total": len(items)}
 
 
@@ -63,6 +57,7 @@ def create(body: Organization, request: Request):
     now = datetime.now(UTC).isoformat()
     item = {
         **body.model_dump(),
+        **request.state.actor.attribution(new=True),
         "id": str(uuid4()),
         "created_at": now,
         "updated_at": now,
@@ -102,6 +97,7 @@ def update(id: str, body: OrganizationPatch, request: Request):
             .where(organizations.c.id == id)
             .values(
                 **body.model_dump(exclude_unset=True),
+                **request.state.actor.attribution(),
                 updated_at=datetime.now(UTC).isoformat(),
             )
         )

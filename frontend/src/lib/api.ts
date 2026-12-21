@@ -18,15 +18,28 @@ export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(15000),
-    });
+    const token = accessToken();
+    const request = (bearer?: string) =>
+      fetch(`/api${path}`, {
+        method,
+        headers: {
+          ...(body ? { "Content-Type": "application/json" } : {}),
+          ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+          : AbortSignal.timeout(15000),
+      });
+    response = await request(token);
+    if (response.status === 401 && token) {
+      const refreshed = await refreshRejectedToken(token);
+      if (refreshed) response = await request(refreshed);
+    }
   } catch {
     throw new ApiError(
       0,
@@ -44,3 +57,4 @@ export async function api<T>(
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
+import { accessToken, refreshRejectedToken } from "../auth/session";
