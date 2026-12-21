@@ -17,6 +17,8 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+The [multi-user build plan](changes/multi-user/plan.md) assigns file ownership and orders sign-in and database work before search and the user menu. It records unit, browser and release proof for the implementation.
+
 The [product specification](spec.md) now describes the intended multi-user release. The design covers shared sign-in, attribution, workspace search, the user menu and theme, and Render deployment with isolated offline tests. The design is documented ahead of implementation.
 
 The [product specification index](spec.md) links to nine product-area files. Agent and review instructions now direct readers to the areas affected by the current change. All 16 functional requirements and the local links were verified. Both `npm test` and `npm run check` passed.
