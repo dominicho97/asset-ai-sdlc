@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
   Link,
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -124,23 +125,7 @@ function Workspace({ user, theme }: WorkspaceProps) {
           <Route path="/organizations" element={<OrganizationsPage />} />
           <Route path="/organizations/:id" element={<OrganizationsPage />} />
           <Route path="/feasibility" element={<BoardFixture />} />
-          <Route
-            path="*"
-            element={
-              <>
-                <p className="eyebrow">Your sales workspace</p>
-                <h1>Accountable</h1>
-                <section>
-                  <h2>Application setup</h2>
-                  <p>
-                    The workspace is ready. Record flows and dashboard are under
-                    development.
-                  </p>
-                  <Link to="/feasibility">Open board feasibility check</Link>
-                </section>
-              </>
-            }
-          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>

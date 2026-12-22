@@ -2,6 +2,14 @@ import { expect, fixtureHeaders, signInAs, test } from './fixtures/services';
 
 test.use({ signedIn: false });
 
+test('sign-in from an unknown workspace URL opens Dashboard', async ({page, services})=>{
+  await page.goto(services.url+'/missing-workspace-page');
+  await expect(page.getByRole('heading',{name:'Sign in'})).toBeVisible();
+  await signInAs(page);
+  await expect(page).toHaveURL(services.url+'/');
+  await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible();
+});
+
 test('sign-in restores a deep link and sign-out hides workspace data', async ({page, services})=>{
   expect((await page.request.get(services.url+'/api/health')).status()).toBe(401);
   expect((await page.request.get(services.url+'/api/health',{headers:fixtureHeaders})).ok()).toBeTruthy();

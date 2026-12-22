@@ -18,7 +18,7 @@ def update(id: str, body: ActivityPatch, request: Request):
     with request.app.state.engine.begin() as conn:
         return {
             "item": service.save(
-                conn, body, service.get(conn, id), actor=request.state.actor
+                conn, body, service.get(conn, id, lock=True), actor=request.state.actor
             )
         }
 

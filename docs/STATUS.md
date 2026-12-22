@@ -18,6 +18,10 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+The repository root now exposes `npm run lint` for frontend ESLint. The full `npm run check` also runs backend Ruff.
+
+The multi-user Deploy review reported four Important findings. Fixes are in the working tree for cross-user request retries, concurrent follow-up edits, parent deletion racing dependent writes, and the post-sign-in fallback for unknown routes. The Render blueprint parsed with Frankfurt, the nearest Render region to the configured Supabase project in Ireland. The post-fix full check passed 63 Vitest, 64 pytest and 28 Playwright tests. [Multi-user Deploy stage](changes/multi-user/multi-user-supabase.md#deploy)
+
 The multi-user Test stage fixed keyboard selection scrolling in long search results and improved separation of the Dark user menu from underlying cards. The post-fix `npm run check` passed 61 Vitest, 62 pytest and 27 Playwright tests. The UI checker verified both fixes. The development fixture passed fictional sign-in and search, and the Render-style local startup reached Supabase. Live authenticated acceptance remains pending. The read-only audit confirmed row-level security on all seven application tables and reported one Auth warning for disabled leaked-password protection. [Multi-user Test stage](changes/multi-user/multi-user-supabase.md#test)
 
 Implemented multi-user sign-in, Postgres startup migrations and attribution, workspace search, the initials menu, and the isolated test and UI fixtures. The Render blueprint serves the built app and API through one FastAPI service. The full check passed with inert Supabase settings and ran 61 Vitest, 62 pytest and 26 Playwright tests. Live account sign-in and the deployed Render smoke test are pending. [Implementation and setup](changes/multi-user/multi-user-supabase.md)

@@ -1,3 +1,10 @@
+import { getSessionState, refreshRejectedToken } from "../auth/session";
+
+function canRetry(userId: string, token: string) {
+  const current = getSessionState().session;
+  return current?.user.id === userId && current.access_token === token;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -22,7 +29,7 @@ export async function api<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    const token = accessToken();
+    const original = getSessionState().session;
     const request = (bearer?: string) =>
       fetch(`/api${path}`, {
         method,
@@ -35,10 +42,12 @@ export async function api<T>(
           ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
           : AbortSignal.timeout(15000),
       });
-    response = await request(token);
-    if (response.status === 401 && token) {
-      const refreshed = await refreshRejectedToken(token);
-      if (refreshed) response = await request(refreshed);
+    response = await request(original?.access_token);
+    if (response.status === 401 && original) {
+      const refreshed = await refreshRejectedToken(original);
+      if (refreshed && canRetry(original.user.id, refreshed)) {
+        response = await request(refreshed);
+      }
     }
   } catch {
     throw new ApiError(
@@ -57,4 +66,3 @@ export async function api<T>(
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
-import { accessToken, refreshRejectedToken } from "../auth/session";

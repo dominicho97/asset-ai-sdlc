@@ -12,12 +12,11 @@ from backend.app.services import deals as deal_service
 router = APIRouter(prefix="/api/organizations")
 
 
-def record(conn, id):
-    row = (
-        conn.execute(select(organizations).where(organizations.c.id == id))
-        .mappings()
-        .one_or_none()
-    )
+def record(conn, id, *, lock=False):
+    statement = select(organizations).where(organizations.c.id == id)
+    if lock:
+        statement = statement.with_for_update(of=organizations)
+    row = conn.execute(statement).mappings().one_or_none()
     if row is None:
         raise Problem(404, "not_found", "Organization not found")
     return dict(row)
@@ -107,7 +106,7 @@ def update(id: str, body: OrganizationPatch, request: Request):
 @router.delete("/{id}", status_code=204)
 def remove(id: str, request: Request):
     with request.app.state.engine.begin() as conn:
-        record(conn, id)
+        record(conn, id, lock=True)
         blockers = [
             {"resource": "contacts", **dict(row)}
             for row in conn.execute(

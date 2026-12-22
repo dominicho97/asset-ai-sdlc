@@ -23,7 +23,6 @@ export function subscribe(listener: () => void) {
 }
 
 export const getSessionState = () => snapshot;
-export const accessToken = () => snapshot.session?.access_token;
 
 export function initializeSession() {
   initializing ??= (async () => {
@@ -64,12 +63,19 @@ export async function signOut() {
   return "";
 }
 
-export async function refreshRejectedToken(token: string) {
-  if (accessToken() !== token || !client) return undefined;
+export async function refreshRejectedToken(original: Session) {
+  const isOriginal = () =>
+    snapshot.session?.user.id === original.user.id &&
+    snapshot.session.access_token === original.access_token;
+  if (!isOriginal() || !client) return undefined;
+
   const { data, error } = await client.auth.refreshSession();
-  if (error && accessToken() === token) {
-    await client.auth.signOut({ scope: "local" });
-    if (accessToken() === token) publish(null);
+  if (error) {
+    // Let the SDK manage shared storage. Signing out here could revoke another tab's session.
+    if (isOriginal()) publish(null);
+    return undefined;
   }
-  return data.session?.access_token;
+  return data.session?.user.id === original.user.id
+    ? data.session.access_token
+    : undefined;
 }

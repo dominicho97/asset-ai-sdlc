@@ -6,7 +6,13 @@ from fastapi import APIRouter, Query, Request, Response
 from sqlalchemy import delete, func, select
 
 from backend.app.contracts import Contact, ContactPatch
-from backend.app.database import contacts, deals, matches_text, organizations
+from backend.app.database import (
+    contacts,
+    deals,
+    lock_reference,
+    matches_text,
+    organizations,
+)
 from backend.app.errors import Problem
 from backend.app.services import activities
 from backend.app.services import deals as deal_service
@@ -20,8 +26,11 @@ projection = select(
 ).select_from(joined)
 
 
-def record(conn, id):
-    row = conn.execute(projection.where(contacts.c.id == id)).mappings().one_or_none()
+def record(conn, id, *, lock=False):
+    statement = projection.where(contacts.c.id == id)
+    if lock:
+        statement = statement.with_for_update(of=contacts)
+    row = conn.execute(statement).mappings().one_or_none()
     if row is None:
         raise Problem(404, "not_found", "Contact not found")
     return dict(row)
@@ -29,13 +38,7 @@ def record(conn, id):
 
 def validate_organization(conn, body):
     id = body.get("organization_id")
-    if (
-        id
-        and conn.execute(
-            select(organizations.c.id).where(organizations.c.id == id)
-        ).scalar_one_or_none()
-        is None
-    ):
+    if id and not lock_reference(conn, organizations, id):
         raise Problem(
             422,
             "validation",
@@ -137,7 +140,7 @@ def update(id: str, body: ContactPatch, request: Request):
 @router.delete("/{id}", status_code=204)
 def remove(id: str, request: Request):
     with request.app.state.engine.begin() as conn:
-        record(conn, id)
+        record(conn, id, lock=True)
         blockers = [
             {"resource": "deals", **row}
             for row in deal_service.related(conn, deals.c.main_contact_id, id)

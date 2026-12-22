@@ -70,6 +70,8 @@ For manual or ui-check review, run `npm run dev:fixture` and open `http://127.0.
 
 Create a Blueprint from `render.yaml` and enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Render. The Docker build compiles the frontend and installs backend runtime dependencies. One free web service runs migrations and serves both the app and API from its `onrender.com` address. Render uses TCP readiness, while `/api/health` requires a valid user session.
 
+The configured Supabase session pooler is in `eu-west-1` (Ireland). The blueprint explicitly sets `region: frankfurt`, the nearest available Render region. Verify the region before creating the service. Render cannot change an existing service's region. [Supabase regions](https://supabase.com/docs/guides/platform/regions) · [Render regions](https://render.com/docs/regions)
+
 After deployment, sign in with a development account and check a detail deep link, shared edits, creator attribution, and finding all three record types by a mixed-case name substring. Check both theme modes and System before signing out.
 
 ## Verify the connection
@@ -133,6 +135,24 @@ After `npm start` completed startup against development Supabase, a read-only MC
 Across all 48 non-system tables, 34 had row-level security enabled. The 14 exceptions were in Supabase-managed schemas, with 11 in `auth`, two in `realtime` and one in `vault`. All 10 `storage` tables had it enabled.
 
 The security advisor returned no errors. It reported **INFO** for RLS enabled without policies on all seven application tables and **WARN** for leaked-password protection disabled in Supabase Auth. The audit changed no database or Auth settings. [RLS advisory](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) · [Password security advisory](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+
+## Deploy
+
+A fresh reviewer session compared `multi-user` at `7e1000a` with `main` at `e8934ea`. The review was read-only and skipped style.
+
+```text
+Use the reviewer subagent to review this branch against main. Report only, skip style.
+```
+
+The review reported four Important findings. A rejected request could retry under a different user, concurrent edits could complete an unscheduled follow-up, a new linked record could race a deletion and turn the expected dependency error into a generic 500, and unknown routes landed on the old setup screen after sign-in.
+
+```text
+Fix the Important findings from the review. Run npm run check when you're done. Leave the commits to me.
+```
+
+The fixes bind retries to the initiating identity, lock the activity before reading state for updates, serialize parent deletion with dependent writes, and send unavailable post-sign-in routes to Dashboard. See [Render setup](#deploy-to-render) for the verified region. Live Supabase sign-in and the deployed Render smoke test remain pending.
+
+The Render blueprint parsed with `region: frankfurt`. The post-fix `npm run check` passed 63 Vitest, 64 pytest and 28 Playwright tests. The locking regression tests ran on SQLite fixtures and checked the SQL compiled for PostgreSQL. No commit was made.
 
 ## Add Supabase MCP to Codex
 

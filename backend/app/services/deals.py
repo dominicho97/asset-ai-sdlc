@@ -4,7 +4,14 @@ from sqlalchemy import func, select
 
 from backend.app import clock
 from backend.app.auth import SAMPLE_ACTOR
-from backend.app.database import contacts, deals, organizations, settings, stage_events
+from backend.app.database import (
+    contacts,
+    deals,
+    lock_reference,
+    organizations,
+    settings,
+    stage_events,
+)
 from backend.app.errors import Problem
 
 DEFAULTS = {
@@ -86,11 +93,7 @@ def save(
         ("organization_id", organizations),
         ("main_contact_id", contacts),
     ):
-        if (
-            field in changes
-            and conn.scalar(select(table.c.id).where(table.c.id == changes[field]))
-            is None
-        ):
+        if field in changes and not lock_reference(conn, table, changes[field]):
             fields[field] = "Select an existing record"
     if fields:
         raise Problem(422, "validation", "Check the highlighted fields", fields)

@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 
-vi.mock("./pages/DashboardPage", () => ({ DashboardPage: () => null }));
+vi.mock("./pages/DashboardPage", () => ({
+  DashboardPage: () => <h1>Dashboard</h1>,
+}));
 vi.mock("./pages/PipelinePage", () => ({ PipelinePage: () => null }));
 vi.mock("./pages/DealsPage", () => ({ DealsPage: () => null }));
 vi.mock("./pages/ContactsPage", () => ({ ContactsPage: () => null }));
@@ -20,7 +22,6 @@ vi.mock("./auth/session", () => {
     getSessionState: () => state,
     initializeSession: async () => {},
     signOut: async () => "",
-    accessToken: () => undefined,
   };
 });
 
@@ -41,15 +42,17 @@ beforeAll(async () => {
   window.history.replaceState(null, "", "/unknown");
   const { unmount } = await import("./main");
   await screen.findByRole("navigation");
+  await screen.findByRole("heading", { name: "Dashboard" });
   teardown = () => {
     act(unmount);
     root.remove();
   };
 });
 
-test("starts the workspace, switches themes without storage and keeps the fixture light", async () => {
+test("redirects unknown routes to Dashboard, switches themes and keeps the fixture light", async () => {
   try {
     expect(screen.getByRole("navigation")).toHaveTextContent("Organizations");
+    expect(window.location.pathname).toBe("/");
     const toggle = screen.getByRole("button", { name: "User menu" });
     expect(toggle.closest("[data-theme]")).toHaveAttribute(
       "data-theme",
@@ -61,9 +64,10 @@ test("starts the workspace, switches themes without storage and keeps the fixtur
       "data-theme",
       "dark",
     );
-    fireEvent.click(
-      screen.getByRole("link", { name: "Open board feasibility check" }),
-    );
+    act(() => {
+      window.history.pushState(null, "", "/feasibility");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
     expect(
       await screen.findByRole("heading", { name: "Pipeline interactions" }),
     ).toBeVisible();

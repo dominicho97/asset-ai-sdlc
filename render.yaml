@@ -3,6 +3,7 @@ services:
     name: accountable
     runtime: docker
     plan: free
+    region: frankfurt
     envVars:
       - key: DATABASE_URL
         sync: false

@@ -5,7 +5,7 @@ from sqlalchemy import or_, select
 
 from backend.app import clock
 from backend.app.auth import SAMPLE_ACTOR
-from backend.app.database import activities, contacts, deals
+from backend.app.database import activities, contacts, deals, lock_reference
 from backend.app.errors import Problem
 from backend.app.services import deals as deal_service
 
@@ -31,8 +31,11 @@ def event(row):
     return {**row, "kind": "activity", "source": source}
 
 
-def get(conn, id):
-    row = conn.execute(projection.where(activities.c.id == id)).mappings().one_or_none()
+def get(conn, id, *, lock=False):
+    statement = projection.where(activities.c.id == id)
+    if lock:
+        statement = statement.with_for_update(of=activities)
+    row = conn.execute(statement).mappings().one_or_none()
     if row is None:
         raise Problem(404, "not_found", "Activity not found")
     return event(row)
@@ -59,10 +62,7 @@ def save(conn, body, current=None, *, actor=SAMPLE_ACTOR):
     if current is None:
         for field, table in (("contact_id", contacts), ("deal_id", deals)):
             parent = changes.get(field)
-            if (
-                parent
-                and conn.scalar(select(table.c.id).where(table.c.id == parent)) is None
-            ):
+            if parent and not lock_reference(conn, table, parent):
                 raise validate(field, "Select an existing record")
         id = str(uuid4())
         changes.setdefault("occurred_at", now)

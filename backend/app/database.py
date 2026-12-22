@@ -169,6 +169,12 @@ def open_database(path):
     return engine
 
 
+def lock_reference(conn, table, id):
+    """Keep a validated foreign-key target from being deleted before the write."""
+    statement = select(table.c.id).where(table.c.id == id)
+    return conn.scalar(statement.with_for_update(read=True, key_share=True)) is not None
+
+
 def matches_text(row, query, fields):
     return not query or any(query in (row[field] or "").casefold() for field in fields)
 
