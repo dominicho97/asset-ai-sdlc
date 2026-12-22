@@ -27,6 +27,12 @@
   gap: 2px;
 }
 
+[data-theme="dark"] .user-menu-panel {
+  box-shadow:
+    0 2px 10px color-mix(in srgb, var(--ink) 28%, transparent),
+    0 8px 26px rgb(0 0 0 / 55%);
+}
+
 .user-menu-panel button {
   text-align: left;
   background: transparent;

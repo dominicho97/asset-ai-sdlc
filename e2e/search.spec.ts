@@ -27,3 +27,24 @@ test('workspace search ignores table filters and finds all record types by mixed
   await expect(search).toBeFocused();
   await expect(page.getByRole('listbox',{name:'Search results'})).toHaveCount(0);
 });
+
+test('keyboard search keeps the active option visible in a long result list', async ({ page, services }) => {
+  await page.goto(services.url);
+  const search = page.getByRole('combobox', { name: 'Search records' });
+  await search.fill('a');
+
+  const options = page.getByRole('option');
+  await expect(options.nth(19)).toBeAttached();
+  for (let index = 0; index < 20; index++) {
+    await search.press('ArrowDown');
+  }
+
+  const selected = page.getByRole('option', { selected: true });
+  await expect(options.nth(19)).toHaveAttribute('aria-selected', 'true');
+  await expect(search).toBeFocused();
+  await expect.poll(() => selected.evaluate(option => {
+    const panelBounds = option.closest('.workspace-search-results')!.getBoundingClientRect();
+    const optionBounds = option.getBoundingClientRect();
+    return optionBounds.top >= panelBounds.top && optionBounds.bottom <= panelBounds.bottom;
+  })).toBe(true);
+});

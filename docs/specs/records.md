@@ -30,7 +30,7 @@ Detail pages place identity and actions first, then a summary of editable fields
 
 ## Workspace search
 
-The top bar has a **Search records** field across all five sections and their detail routes. Search matches a substring of the record name using Unicode case folding with the same results on SQLite and Postgres. Workspace results are independent of any active table filter. Each result shows its name and record type and links directly to the detail page. An empty query shows no results. A search with no matches shows **No records found**. Support keyboard navigation and selection and report a failed search in context.
+The top bar has a **Search records** field across all five sections and their detail routes. Search matches a substring of the record name using Unicode case folding with the same results on SQLite and Postgres. Workspace results are independent of any active table filter. Each result shows its name and record type and links directly to the detail page. An empty query shows no results. A search with no matches shows **No records found**. Support keyboard navigation and selection, keep the highlighted result visible within the list, and report a failed search in context.
 
 ## Attribution
 

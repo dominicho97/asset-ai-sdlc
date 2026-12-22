@@ -1,4 +1,10 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
@@ -20,6 +26,7 @@ export function WorkspaceSearch() {
   const [open, setOpen] = useState(false);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const term = text.trim();
   const expanded = open && Boolean(term);
@@ -35,6 +42,22 @@ export function WorkspaceSearch() {
     enabled: expanded,
   });
   const items = query.data?.items ?? [];
+  const activeId = expanded && items[active] ? `${id}-${active}` : undefined;
+
+  useLayoutEffect(() => {
+    const panel = popup.current;
+    const option = activeId && document.getElementById(activeId);
+    if (!panel || !option) return;
+
+    // Keep keyboard selection visible without scrolling the surrounding page.
+    const panelBounds = panel.getBoundingClientRect();
+    const optionBounds = option.getBoundingClientRect();
+    if (optionBounds.bottom > panelBounds.bottom) {
+      panel.scrollTop += optionBounds.bottom - panelBounds.bottom;
+    } else if (optionBounds.top < panelBounds.top) {
+      panel.scrollTop -= panelBounds.top - optionBounds.top;
+    }
+  }, [activeId]);
 
   function choose() {
     setOpen(false);
@@ -81,9 +104,7 @@ export function WorkspaceSearch() {
         aria-autocomplete="list"
         aria-controls={id}
         aria-expanded={expanded}
-        aria-activedescendant={
-          expanded && items[active] ? `${id}-${active}` : undefined
-        }
+        aria-activedescendant={activeId}
         placeholder="Search records"
         maxLength={256}
         value={text}
@@ -96,7 +117,7 @@ export function WorkspaceSearch() {
         onKeyDown={onKeyDown}
       />
       {expanded && (
-        <div className="workspace-search-results">
+        <div className="workspace-search-results" ref={popup}>
           {query.isPending && <p role="status">Searching…</p>}
           {query.isError && (
             <p role="alert">Search is unavailable. Try again.</p>

@@ -18,6 +18,8 @@ Add one observation per line after trying the app in light and dark mode.
 
 ## Implementation and verification
 
+The multi-user Test stage fixed keyboard selection scrolling in long search results and improved separation of the Dark user menu from underlying cards. The post-fix `npm run check` passed 61 Vitest, 62 pytest and 27 Playwright tests. The UI checker verified both fixes. The development fixture passed fictional sign-in and search, and the Render-style local startup reached Supabase. Live authenticated acceptance remains pending. The read-only audit confirmed row-level security on all seven application tables and reported one Auth warning for disabled leaked-password protection. [Multi-user Test stage](changes/multi-user/multi-user-supabase.md#test)
+
 Implemented multi-user sign-in, Postgres startup migrations and attribution, workspace search, the initials menu, and the isolated test and UI fixtures. The Render blueprint serves the built app and API through one FastAPI service. The full check passed with inert Supabase settings and ran 61 Vitest, 62 pytest and 26 Playwright tests. Live account sign-in and the deployed Render smoke test are pending. [Implementation and setup](changes/multi-user/multi-user-supabase.md)
 
 The [multi-user build plan](changes/multi-user/plan.md) assigns file ownership and orders sign-in and database work before search and the user menu. It records unit, browser and release proof for the implementation.

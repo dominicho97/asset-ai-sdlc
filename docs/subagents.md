@@ -44,6 +44,8 @@ Change .github/workflows/ci.yml to run npm run check:quick instead of npm run ch
 
 ## Change record
 
+- The multi-user Test-stage UI review found two regressions and verified their fixes. The ignored local archive `.playwright-mcp/test-stage-screenshots.zip` contains 26 screenshots and the UI and Supabase reports. [Multi-user Test stage](changes/multi-user/multi-user-supabase.md#test)
+
 - Verified the multi-user fixture through Playwright MCP. The UI checker signed in with fictional credentials, reviewed the workspace and record detail screens, and saved 23 screenshots under `.playwright-mcp/`. [Multi-user verification](changes/multi-user/multi-user-supabase.md#implementation-verification)
 
 - Switched push CI to the quick check and removed its Playwright report upload. Local verification ran 83 tests without Playwright in the quick check and passed all 20 browser tests in the full check. [Verification details](STATUS.md#quality-checks)
